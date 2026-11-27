@@ -1,0 +1,29 @@
+{
+  "_about": "The Standard look, as a file to copy. Change what you want in your copy and pass it with --preset. Anything you leave out stays Standard. Colours are written #RRGGBB.",
+  "caption_style": "Serif",
+  "caption_styles": {
+    "Serif": {
+      "font": "Instrument Serif",
+      "size": 110,
+      "weight": 400,
+      "color": "#FFFFFF",
+      "stroke": "#000000",
+      "stroke_px": 3,
+      "bottom": "23%"
+    }
+  },
+  "mark_color": "#2563EB",
+  "keep_as_written": [],
+  "brand_label": "",
+  "accent_color": "#C2F3F4",
+  "screen_box": {
+    "width": 1040,
+    "height": 620,
+    "top": 30,
+    "edge": 6
+  },
+  "encode": {
+    "preset": "slow",
+    "crf": 17
+  }
+}

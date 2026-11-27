@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# Reel Editor's one command, on a Mac or Linux computer (your own, or a cloud one).
+#
+#   reel-editor doctor                 what is in place and what can be made here; it changes nothing
+#   reel-editor setup [--no-motion]    put in what the editor needs, in its own folder; safe to run twice
+#   reel-editor hear --clip VIDEO      write down what was said in a video, to make its script from
+#   reel-editor cut ...                cut a video into a reel (reel-editor cut --help)
+#   reel-editor check                  draw the top third once in the browser and check it
+#   reel-editor uninstall              take out everything setup put in; never a reel or a video
+#
+# Everything setup adds goes in one folder, ~/.cache/reel-editor (or REEL_EDITOR_HOME): a Python environment of its
+# own, the speech and face models, and, for the cards and screens in the top third, a browser to draw them. It never
+# changes the computer's own Python, and it never installs system software: when FFmpeg, Python or Node is missing it
+# says so and says how to add it.
+set -euo pipefail
+SKILL="$(cd "$(dirname "$0")/.." && pwd)"
+ENGINE="$SKILL/engine"
+HOME_DIR="${REEL_EDITOR_HOME:-$HOME/.cache/reel-editor}"
+VENV="$HOME_DIR/venv"
+NODE_DIR="$HOME_DIR/node"
+MARK="$HOME_DIR/.reel-editor-home"       # uninstall removes only a folder that carries this file
+PLAYWRIGHT="1.63.0"                      # the browser driver the top third is drawn with
+export REEL_EDITOR_HOME="$HOME_DIR"
+export HF_HOME="$HOME_DIR/models/speech"   # the speech library's own files stay in the same folder
+export HF_HUB_DISABLE_TELEMETRY=1          # the speech models' host is asked for the files and told nothing else
+export npm_config_cache="$HOME_DIR/npm-cache" npm_config_logs_dir="$HOME_DIR/npm-cache/_logs" npm_config_update_notifier=false
+
+# On a Mac, Homebrew's ffmpeg has no libass (it draws the hook and captions) and its ffmpeg-full does, off the PATH.
+# REEL_EDITOR_BREW_PREFIXES names where to look instead (the tests set it empty, so a computer's own never counts).
+for prefix in ${REEL_EDITOR_BREW_PREFIXES-${HOMEBREW_PREFIX:-} /opt/homebrew /usr/local}; do
+  if [ -n "$prefix" ] && [ -x "$prefix/opt/ffmpeg-full/bin/ffmpeg" ] && [ -x "$prefix/opt/ffmpeg-full/bin/ffprobe" ]; then
+    PATH="$prefix/opt/ffmpeg-full/bin:$PATH"; export PATH; break
+  fi
+done
+
+say() { printf '%s\n' "$*"; }
+stop() { printf 'Reel Editor: %s\n' "$*" >&2; exit 1; }
+
+python_for_setup() {   # the newest Python of 3.11 or later on this computer, or nothing
+  local c
+  for c in "${PYTHON:-}" python3.13 python3.12 python3.11 python3; do
+    [ -n "$c" ] && command -v "$c" >/dev/null 2>&1 || continue
+    "$c" -c 'import sys; sys.exit(not (3, 11) <= sys.version_info[:2] <= (3, 13))' 2>/dev/null && { printf '%s' "$c"; return 0; }
+  done
+  return 1
+}
+
+how_to_add() {   # one plain line for each system tool this computer lacks
+  case "$1:$(uname -s)" in
+    ffmpeg:Darwin) say "  FFmpeg: HOMEBREW_NO_AUTOREMOVE=1 brew install ffmpeg-full   (Homebrew's ffmpeg leaves out what draws the captions)" ;;
+    ffmpeg:*)      say "  FFmpeg: sudo apt-get install -y ffmpeg   (or your system's own package manager)" ;;
+    python:Darwin) say "  Python 3.11 or newer: brew install python@3.12" ;;
+    python:*)      say "  Python 3.11 or newer: sudo apt-get install -y python3.12 python3.12-venv" ;;
+    node:Darwin)   say "  Node 18 or newer, for the cards and screens in the top third: brew install node" ;;
+    node:*)        say "  Node 18 or newer, for the cards and screens in the top third: sudo apt-get install -y nodejs npm" ;;
+  esac
+}
+
+engine() {   # run the engine in its own environment; the engine finds its own browser (motion.node_env)
+  [ -x "$VENV/bin/python" ] || stop "it is not set up on this computer yet. Run: reel-editor setup"
+  PYTHONPATH="$ENGINE" "$VENV/bin/python" -m reel_editor "$@"
+}
+
+command="${1:-}"; [ $# -gt 0 ] && shift
+case "$command" in
+  setup)
+    motion=1; [ "${1:-}" = "--no-motion" ] && motion=0
+    missing=0
+    if [ -e "$HOME_DIR" ] && [ ! -f "$MARK" ] && [ -n "$(ls -A "$HOME_DIR" 2>/dev/null)" ]; then
+      stop "$HOME_DIR already holds files Reel Editor did not put there. Set REEL_EDITOR_HOME to a new or empty folder. Nothing was changed."
+    fi
+    py="$(python_for_setup)" || { say "This computer needs:"; how_to_add python; missing=1; }
+    command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1 || { [ "$missing" = 1 ] || say "This computer needs:"; how_to_add ffmpeg; missing=1; }
+    if [ "$missing" = 0 ] && ! lacks="$("$py" "$ENGINE/reel_editor/ffmpeg_needs.py")"; then   # before any download
+      say "This computer needs:"; say "$lacks"; missing=1
+    fi
+    [ "$missing" = 0 ] || stop "add what is listed above, then run setup again. Nothing was changed."
+    mkdir -p "$HOME_DIR" && : > "$MARK"   # marked only when new, empty or already Reel Editor's
+    if [ ! -x "$VENV/bin/python" ]; then
+      say "Making Reel Editor's own Python environment in $VENV"
+      "$py" -m venv "$VENV"
+    fi
+    say "Installing its Python packages, each checked against its fingerprint"
+    "$VENV/bin/python" -m pip install --quiet --disable-pip-version-check --no-cache-dir --require-hashes -r "$ENGINE/requirements.lock"
+    if [ "$motion" = 1 ]; then
+      if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
+        if ! engine doctor --part browser >/dev/null 2>&1; then   # a browser this computer already has is used as it is
+          say "Adding the browser the top third is drawn with (about 150 MB)"
+          npm install --silent --no-audit --no-fund --no-update-notifier --cache "$HOME_DIR/npm-cache" \
+            --logs-dir "$HOME_DIR/npm-cache/_logs" --prefix "$NODE_DIR" "playwright@$PLAYWRIGHT"
+          PLAYWRIGHT_BROWSERS_PATH="$HOME_DIR/browsers" "$NODE_DIR/node_modules/.bin/playwright" install chromium >/dev/null
+        fi
+      else
+        say "Node was not found, so reels are cut without cards and screens in the top third until it is added:"
+        how_to_add node
+      fi
+    fi
+    say "Fetching what draws the top third, the face model and the speech models, each checked"
+    engine setup
+    ;;
+  doctor)
+    if [ ! -x "$VENV/bin/python" ]; then
+      say "Reel Editor is not set up on this computer yet."
+      py="$(python_for_setup)" || how_to_add python
+      if ! command -v ffmpeg >/dev/null 2>&1; then how_to_add ffmpeg
+      elif [ -n "$py" ]; then "$py" "$ENGINE/reel_editor/ffmpeg_needs.py" || true
+      fi
+      command -v node >/dev/null 2>&1 || how_to_add node
+      say "Then run: reel-editor setup"
+      exit 1
+    fi
+    engine doctor "$@"
+    ;;
+  hear|cut|check)
+    engine "$command" "$@"
+    ;;
+  uninstall)
+    if [ -f "$MARK" ]; then
+      for part in venv node npm-cache browsers models work; do rm -rf "${HOME_DIR:?}/$part"; done
+      rm -rf "${HOME_DIR:?}"/gsap-*
+      rm -f "$MARK"
+      if rmdir "$HOME_DIR" 2>/dev/null; then
+        say "Removed $HOME_DIR: Reel Editor's own Python environment, its models and its browser."
+      else
+        say "Removed Reel Editor's own Python environment, its models and its browser from $HOME_DIR."
+        say "Left in place, as they are not Reel Editor's: $(ls -A "$HOME_DIR" | tr '\n' ' ')"
+      fi
+    else
+      say "Nothing to remove: $HOME_DIR is not a folder Reel Editor made."
+    fi
+    say "Your videos and reels were not touched. To remove the skill itself, use its uninstall script."
+    ;;
+  ""|-h|--help|help)
+    sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+    ;;
+  *)
+    stop "there is no '$command'. Try: reel-editor --help"
+    ;;
+esac

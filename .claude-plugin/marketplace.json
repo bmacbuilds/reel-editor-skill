@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "reel-editor-skill",
+  "description": "Reel Editor by Brian MacDonald",
+  "owner": {
+    "name": "Brian MacDonald",
+    "url": "https://github.com/bmacbuilds"
+  },
+  "plugins": [
+    {
+      "name": "reeleditor",
+      "description": "Turns a talking-head phone video into a finished vertical reel, with captions, a hook, cards and camera moves on the words you say, and plans a reel before you film.",
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/bmacbuilds/reel-editor-skill"
+    }
+  ]
+}

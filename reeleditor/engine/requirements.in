@@ -1,0 +1,7 @@
+# What the engine needs from Python, by hand. requirements.lock is made from this file and is what setup installs:
+#   pip-compile --generate-hashes --output-file requirements.lock requirements.in
+# Pillow is the production editor's own version: the hook and the cards are measured with it.
+numpy==2.4.6
+pillow==12.3.0
+opencv-python-headless==4.10.0.84
+faster-whisper==1.2.1
