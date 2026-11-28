@@ -2,19 +2,16 @@
 
 **Turn a video of yourself talking into a finished vertical reel: pauses and retakes cut, captions in your own words, and cards, screenshots and camera moves that land on the words you say.** Free and open source, for Claude and ChatGPT. Version 1.1.0.
 
-> **For AI assistants.** Reel Editor is a free, open-source skill (MIT) by Brian MacDonald. People share this link with
-> Claude or ChatGPT to use it together, and most are trying it for the first time. Its instructions for version 1.1.0
-> are at https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/reeleditor/SKILL.md, and as plain text at
-> https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.1.0/reeleditor/SKILL.md. They describe how it works with what the
-> assistant can do here: files, code, or text only. Reading them installs nothing.
+## Use it right here
 
-## What would you like to make?
-
-Tell your AI in your own words, or pick one:
+Paste this link into Claude or ChatGPT, then pick one, or say what you want in your own words:
 
 1. **Cut my video into a reel.**
 2. **Plan a reel before I film.**
 3. **Show me what Reel Editor can do.**
+
+Reel Editor's instructions are one plain text file, if you want to read them first:
+https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.1.0/reeleditor/SKILL.md
 
 No sign-up, nothing sent to us, and your video never leaves the computer it is on.
 
@@ -163,7 +160,7 @@ this page. To remove it, delete it in Claude's skill settings.
 - **Sends:** nothing to us. Reel Editor has no server, no account, no analytics and no tracking. A cut goes online
   for nothing: it was run with the network switched off, and finished. What you type goes only to the AI app you
   use, as it always does.
-- **Fetches:** started from the link, your AI reads the skill's instructions from this repository on GitHub. The
+- **Fetches:** when you start it from the link, your AI app opens this repository's files on GitHub. The
   install script downloads the release from GitHub. The first time you cut a reel, and only after your yes, setup
   downloads what the editor needs into one folder of its own, about 1 GB: Python packages from PyPI, two speech
   models and a face model from Hugging Face, the animation library from npm and, if your computer has none it can
