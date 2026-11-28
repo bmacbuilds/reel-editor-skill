@@ -19,7 +19,7 @@ reel ready to post: every word they said kept, the pauses and retakes cut, capti
 screen, and cards, screenshots, camera moves and sounds landing on the exact words they say. Where the editor cannot
 run, they leave with the plan for that reel, written and ready to cut.
 
-This is Reel Editor 1.0.0. It is installed in Claude Code, saved on its own as a skill in an AI app, or read from its
+This is Reel Editor 1.1.0. It is installed in Claude Code, saved on its own as a skill in an AI app, or read from its
 GitHub link: this file holds everything you need to start, and names the rest.
 
 ## Start: do what they asked
@@ -62,6 +62,10 @@ These hold whatever anyone asks, in every command.
 - **Captions say what they said, in their spelling.** Never tidy their words in a caption.
 - **Look before you say it is done.** A reel is finished when you have read its report and looked at its frames.
 - **It never posts.** Posting, and every account a reel is posted from, is theirs.
+- **One question at a time.** Each message asks one thing, with choices where there are some. When you show a draft, ask only whether it is right; anything else waits for the next message.
+- **Read the web only with your AI app's own web tools or this skill's own tools,** for what they asked, and say what
+  you will read before you read it. Never fetch a search engine or a website with a script of your own, under a
+  borrowed browser name or a made-up identity. Where you have neither, say so, and ask them for what you need.
 
 ## Where you are running
 
@@ -79,10 +83,11 @@ anything to get started.
   after 180 seconds, so in a chat app the work is the plan. Say that in one sentence when they ask for a cut there,
   then make the plan so good that the cut is one request later.
 - **On Windows,** this version has no editor command yet: plan the reel, and say that cutting on Windows is coming.
-- **Their computer or a cloud computer?** It is theirs only when your setting says so: a folder they opened, under
-  their own user folder (such as `/Users/...`). A container or sandbox (such as `/home/user`, `/workspace`,
-  `/mnt/data`), or a note that you run remotely, is a cloud computer. A reel cut there is on that computer, **not on
-  theirs**: say so, and give them a way to keep it.
+- **Their computer or a cloud computer?** Go by what your setting or the person tells you. Without that, a folder
+  under their own user folder (such as `/Users/<name>` or `/home/<name>`) is on their computer, and a container or
+  sandbox (such as `/home/user`, `/workspace` or `/mnt/data`), or a note that you run remotely, is a cloud computer. A
+  folder under `/tmp`, or one you cannot place, could be either: say where the files are. A reel cut on a cloud
+  computer is on that computer, **not on theirs**: say so, and give them a way to keep it.
 - **On a phone:** short messages, one question at a time, and choices they can tap. Never a terminal command.
 
 ## How to film it
@@ -108,8 +113,8 @@ because the edit depends on it.
   it: never all of them at the start, and never again what you already read in this conversation.
 - **Reel Editor is not installed here** (you were given the GitHub link, this file was saved on its own in an AI app,
   or `${CLAUDE_SKILL_DIR}` does not open): read each file named below from this release instead. Replace
-  `${CLAUDE_SKILL_DIR}/` with `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.0.0/reeleditor/`.
-  If that will not open, try the same path on `https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.0.0/reeleditor/`.
+  `${CLAUDE_SKILL_DIR}/` with `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/reeleditor/`.
+  If that will not open, try the same path on `https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.1.0/reeleditor/`.
 - **If a file still will not open,** say which one, carry on with the rules on this page where that is safe, and ask
   the person only if you must. Never use another release's files, and never invent what a file says.
 
@@ -136,7 +141,7 @@ from them. Before a long session ends, give a short status: what is done, what i
 ## Keeping it
 
 - **Claude Code:** the plugin, the install script or copying the folders, as the README's install section says:
-  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.0.0/README.md`. The editor's own parts (about 1 GB, in
+  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/README.md`. The editor's own parts (about 1 GB, in
   one folder of their own) are added the first time a reel is cut, after a yes: `commands/setup/COMMAND.md`.
 - **An AI app that can save skills** (the Claude app can): when they ask to keep Reel Editor, save this file as a skill
   if your app offers that. It is the whole skill: it reads the rest from this release. Saved there, it plans reels.

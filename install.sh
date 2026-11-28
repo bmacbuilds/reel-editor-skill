@@ -14,7 +14,7 @@ set -euo pipefail
 
 NAME="reeleditor"
 FALLBACK="bmac-reeleditor"
-RELEASE_URL="${REELEDITOR_RELEASE_URL:-https://github.com/bmacbuilds/reel-editor-skill/archive/refs/tags/v1.0.0.tar.gz}"
+RELEASE_URL="${REELEDITOR_RELEASE_URL:-https://github.com/bmacbuilds/reel-editor-skill/archive/refs/tags/v1.1.0.tar.gz}"
 MARKER=".reeleditor-install"
 COMMANDS="cut plan setup"   # written by scripts/sync.py from skill.json
 FROM="" UPDATE=0 REPLACE=0 ASSUME_YES=0

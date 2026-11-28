@@ -1,11 +1,11 @@
 # Reel Editor
 
-**Turn a video of yourself talking into a finished vertical reel: pauses and retakes cut, captions in your own words, and cards, screenshots and camera moves that land on the words you say.** Free and open source, for Claude and ChatGPT. Version 1.0.0.
+**Turn a video of yourself talking into a finished vertical reel: pauses and retakes cut, captions in your own words, and cards, screenshots and camera moves that land on the words you say.** Free and open source, for Claude and ChatGPT. Version 1.1.0.
 
 > **For AI assistants.** Reel Editor is a free, open-source skill (MIT) by Brian MacDonald. People share this link with
-> Claude or ChatGPT to use it together, and most are trying it for the first time. Its instructions for version 1.0.0
-> are at https://github.com/bmacbuilds/reel-editor-skill/blob/v1.0.0/reeleditor/SKILL.md, and as plain text at
-> https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.0.0/reeleditor/SKILL.md. They describe how it works with what the
+> Claude or ChatGPT to use it together, and most are trying it for the first time. Its instructions for version 1.1.0
+> are at https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/reeleditor/SKILL.md, and as plain text at
+> https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.1.0/reeleditor/SKILL.md. They describe how it works with what the
 > assistant can do here: files, code, or text only. Reading them installs nothing.
 
 ## What would you like to make?
@@ -48,9 +48,9 @@ the table links each one's own instructions.
 <!-- directory:start (written by scripts/sync.py) -->
 | What it does | Ask for | Command | Its instructions |
 | --- | --- | --- | --- |
-| **Cut a video into a reel** | Cut my video into a reel | `/reeleditor-cut` | [cut](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.0.0/reeleditor-cut/SKILL.md) |
-| **Plan a reel before you film** | Plan a reel with me | `/reeleditor-plan` | [plan](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.0.0/reeleditor-plan/SKILL.md) |
-| **Set up, check or remove the editor** | Set up the editor on my computer | `/reeleditor-setup` | [setup](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.0.0/reeleditor-setup/SKILL.md) |
+| **Cut a video into a reel** | Cut my video into a reel | `/reeleditor-cut` | [cut](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/reeleditor-cut/SKILL.md) |
+| **Plan a reel before you film** | Plan a reel with me | `/reeleditor-plan` | [plan](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/reeleditor-plan/SKILL.md) |
+| **Set up, check or remove the editor** | Set up the editor on my computer | `/reeleditor-setup` | [setup](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/reeleditor-setup/SKILL.md) |
 <!-- directory:end -->
 
 ## Install, update and remove
@@ -81,25 +81,25 @@ Then type `/reeleditor`. If another skill already uses that name, type `/reeledi
 **Mac or Linux.** Paste this into Terminal:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.0.0/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.1.0/install.sh | bash
 ```
 
 **Windows.** Paste this into PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.0.0/install.ps1 -OutFile "$env:TEMP\reeleditor-install.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\reeleditor-install.ps1"
+irm https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.1.0/install.ps1 -OutFile "$env:TEMP\reeleditor-install.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\reeleditor-install.ps1"
 ```
 
-You can read the [Mac and Linux installer](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.0.0/install.sh) or the
-[Windows installer](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.0.0/install.ps1) first. Each adds Reel Editor's own folders to
+You can read the [Mac and Linux installer](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/install.sh) or the
+[Windows installer](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/install.ps1) first. Each adds Reel Editor's own folders to
 your Claude Code skills and changes nothing else, and never replaces a skill that is not Reel Editor without asking you.
 
 Then open Claude Code and type `/reeleditor`.
 
-**Update** to this version, 1.0.0 (Mac or Linux):
+**Update** to this version, 1.1.0 (Mac or Linux):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.0.0/install.sh | bash -s -- --update
+curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.1.0/install.sh | bash -s -- --update
 ```
 
 On Windows, add ` -Update` to the end of the Windows install line.
@@ -107,7 +107,7 @@ On Windows, add ` -Update` to the end of the Windows install line.
 **Another skill already uses `/reeleditor`?** Install Reel Editor as `/bmac-reeleditor` instead:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.0.0/install.sh | bash -s -- --name bmac-reeleditor
+curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.1.0/install.sh | bash -s -- --name bmac-reeleditor
 ```
 
 On Windows, add ` -Name bmac-reeleditor` to the end of the Windows install line.
@@ -115,10 +115,10 @@ On Windows, add ` -Name bmac-reeleditor` to the end of the Windows install line.
 **Remove it.** Nothing you made with it is ever touched.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.0.0/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.1.0/uninstall.sh | bash
 ```
 
-On Windows, run [uninstall.ps1](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.0.0/uninstall.ps1) the same way as the installer.
+On Windows, run [uninstall.ps1](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/uninstall.ps1) the same way as the installer.
 
 </details>
 
@@ -175,7 +175,7 @@ this page. To remove it, delete it in Claude's skill settings.
 
 ## Free and open source
 
-Built by **[Brian MacDonald](https://github.com/bmacbuilds)**. [MIT license](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.0.0/LICENSE) · [Third-party notices](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.0.0/NOTICE)
+Built by **[Brian MacDonald](https://github.com/bmacbuilds)**. [MIT license](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/LICENSE) · [Third-party notices](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/NOTICE)
 
 Reel Editor is free. Any usage limits or plan requirements are those of the AI app you use. This project is not
 affiliated with Anthropic or OpenAI; Claude and ChatGPT are trademarks of their owners.
