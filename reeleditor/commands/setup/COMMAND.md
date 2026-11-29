@@ -68,7 +68,7 @@ reel-editor check
 
 ## Update
 
-Update the skill the way it was installed (the README's install section). Then run `reel-editor setup` once more: it
+Update the skill the way it was installed (the install section in MORE.md). Then run `reel-editor setup` once more: it
 fetches anything the new version needs and keeps the rest.
 
 ## Remove
@@ -79,7 +79,7 @@ reel-editor uninstall
 
 It removes the one folder setup made, and only a folder it made. Their videos and reels are never touched. FFmpeg,
 Python and Node stay: they are the computer's own. To remove the skill itself, use its uninstall script or the plugin
-command in the README's install section.
+command in the install section in MORE.md.
 
 Afterwards say what was removed and what is still there.
 

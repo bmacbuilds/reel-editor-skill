@@ -19,7 +19,7 @@ reel ready to post: every word they said kept, the pauses and retakes cut, capti
 screen, and cards, screenshots, camera moves and sounds landing on the exact words they say. Where the editor cannot
 run, they leave with the plan for that reel, written and ready to cut.
 
-This is Reel Editor 1.1.0. It is installed in Claude Code, saved on its own as a skill in an AI app, or read from its
+This is Reel Editor 1.2.0. It is installed in Claude Code, saved on its own as a skill in an AI app, or read from its
 GitHub link: this file holds everything you need to start, and names the rest.
 
 ## Start: do what they asked
@@ -113,8 +113,8 @@ because the edit depends on it.
   it: never all of them at the start, and never again what you already read in this conversation.
 - **Reel Editor is not installed here** (you were given the GitHub link, this file was saved on its own in an AI app,
   or `${CLAUDE_SKILL_DIR}` does not open): read each file named below from this release instead. Replace
-  `${CLAUDE_SKILL_DIR}/` with `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/reeleditor/`.
-  If that will not open, try the same path on `https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.1.0/reeleditor/`.
+  `${CLAUDE_SKILL_DIR}/` with `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.2.0/reeleditor/`.
+  If that will not open, try the same path on `https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.2.0/reeleditor/`.
 - **If a file still will not open,** say which one, carry on with the rules on this page where that is safe, and ask
   the person only if you must. Never use another release's files, and never invent what a file says.
 
@@ -140,9 +140,10 @@ from them. Before a long session ends, give a short status: what is done, what i
 
 ## Keeping it
 
-- **Claude Code:** the plugin, the install script or copying the folders, as the README's install section says:
-  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.1.0/README.md`. The editor's own parts (about 1 GB, in
-  one folder of their own) are added the first time a reel is cut, after a yes: `commands/setup/COMMAND.md`.
+- **Claude Code:** the plugin, the install script or copying the folders, as the install section in MORE.md says:
+  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.2.0/MORE.md#install-update-and-remove`. The editor's
+  own parts (about 1 GB, in one folder of their own) are added the first time a reel is cut, after a yes:
+  `commands/setup/COMMAND.md`.
 - **An AI app that can save skills** (the Claude app can): when they ask to keep Reel Editor, save this file as a skill
   if your app offers that. It is the whole skill: it reads the rest from this release. Saved there, it plans reels.
 - **Say what changed.** After any install, save or change to their setup, tell them in plain words: what changed,
