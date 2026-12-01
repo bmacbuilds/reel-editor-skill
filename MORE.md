@@ -1,6 +1,6 @@
 # Reel Editor
 
-**Turn a video of yourself talking into a finished vertical reel: pauses and retakes cut, captions in your own words, and cards, screenshots and camera moves that land on the words you say.** Free and open source, for Claude and ChatGPT. Version 1.2.0.
+**Turn a video of yourself talking into a finished vertical reel: pauses and retakes cut, captions in your own words, and cards, screenshots and camera moves that land on the words you say.** Free and open source, for Claude and ChatGPT. Version 1.3.0.
 
 No sign-up, nothing sent to us, and your video never leaves the computer it is on.
 
@@ -34,15 +34,18 @@ the table links each one's own instructions.
 <!-- directory:start (written by scripts/sync.py) -->
 | What it does | Ask for | Command | Its instructions |
 | --- | --- | --- | --- |
-| **Cut a video into a reel** | Cut my video into a reel | `/reeleditor-cut` | [cut](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.2.0/reeleditor-cut/SKILL.md) |
-| **Plan a reel before you film** | Plan a reel with me | `/reeleditor-plan` | [plan](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.2.0/reeleditor-plan/SKILL.md) |
-| **Set up, check or remove the editor** | Set up the editor on my computer | `/reeleditor-setup` | [setup](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.2.0/reeleditor-setup/SKILL.md) |
+| **Cut a video into a reel** | Cut my video into a reel | `/reeleditor-cut` | [cut](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.3.0/reeleditor-cut/SKILL.md) |
+| **Plan a reel before you film** | Plan a reel with me | `/reeleditor-plan` | [plan](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.3.0/reeleditor-plan/SKILL.md) |
+| **Set up, check or remove the editor** | Set up the editor on my computer | `/reeleditor-setup` | [setup](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.3.0/reeleditor-setup/SKILL.md) |
 <!-- directory:end -->
 
 ## Install, update and remove
 
 To start without installing, you can share the link with Claude or ChatGPT: that way is tried in each on the day this
 release is published. Install Reel Editor to have `/reeleditor` ready in Claude Code, or keep it in the Claude app.
+
+To hear about new versions, choose **Watch**, then **Custom**, then **Releases** at the top of
+[the repository](https://github.com/bmacbuilds/reel-editor-skill). A star helps other people find it.
 
 <details>
 <summary><b>Claude Code plugin</b></summary>
@@ -67,25 +70,25 @@ Then type `/reeleditor`. If another skill already uses that name, type `/reeledi
 **Mac or Linux.** Paste this into Terminal:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.2.0/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.3.0/install.sh | bash
 ```
 
 **Windows.** Paste this into PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.2.0/install.ps1 -OutFile "$env:TEMP\reeleditor-install.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\reeleditor-install.ps1"
+irm https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.3.0/install.ps1 -OutFile "$env:TEMP\reeleditor-install.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\reeleditor-install.ps1"
 ```
 
-You can read the [Mac and Linux installer](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.2.0/install.sh) or the
-[Windows installer](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.2.0/install.ps1) first. Each adds Reel Editor's own folders to
+You can read the [Mac and Linux installer](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.3.0/install.sh) or the
+[Windows installer](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.3.0/install.ps1) first. Each adds Reel Editor's own folders to
 your Claude Code skills and changes nothing else, and never replaces a skill that is not Reel Editor without asking you.
 
 Then open Claude Code and type `/reeleditor`.
 
-**Update** to this version, 1.2.0 (Mac or Linux):
+**Update** to this version, 1.3.0 (Mac or Linux):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.2.0/install.sh | bash -s -- --update
+curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.3.0/install.sh | bash -s -- --update
 ```
 
 On Windows, add ` -Update` to the end of the Windows install line.
@@ -93,7 +96,7 @@ On Windows, add ` -Update` to the end of the Windows install line.
 **Another skill already uses `/reeleditor`?** Install Reel Editor as `/bmac-reeleditor` instead:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.2.0/install.sh | bash -s -- --name bmac-reeleditor
+curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.3.0/install.sh | bash -s -- --name bmac-reeleditor
 ```
 
 On Windows, add ` -Name bmac-reeleditor` to the end of the Windows install line.
@@ -101,10 +104,10 @@ On Windows, add ` -Name bmac-reeleditor` to the end of the Windows install line.
 **Remove it.** Nothing you made with it is ever touched.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.2.0/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.3.0/uninstall.sh | bash
 ```
 
-On Windows, run [uninstall.ps1](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.2.0/uninstall.ps1) the same way as the installer.
+On Windows, run [uninstall.ps1](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.3.0/uninstall.ps1) the same way as the installer.
 
 </details>
 
@@ -161,7 +164,22 @@ this page. To remove it, delete it in Claude's skill settings.
 
 ## Free and open source
 
-Built by **[Brian MacDonald](https://github.com/bmacbuilds)**. [MIT license](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.2.0/LICENSE) · [Third-party notices](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.2.0/NOTICE)
+Built by **[Brian MacDonald](https://github.com/bmacbuilds)**. [MIT license](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.3.0/LICENSE) · [Third-party notices](https://github.com/bmacbuilds/reel-editor-skill/blob/v1.3.0/NOTICE)
 
 Reel Editor is free. Any usage limits or plan requirements are those of the AI app you use. This project is not
 affiliated with Anthropic or OpenAI; Claude and ChatGPT are trademarks of their owners.
+
+## More free skills
+
+The same author's other free skills, each in its own repository, for Claude and ChatGPT unless it says otherwise.
+
+- **[App Cloning](https://github.com/bmacbuilds/app-cloning-skill)**: Turns an idea, an app you like, or screenshots into a working, tested first version.
+- **[Builder](https://github.com/bmacbuilds/builder-skill)**: Builds an AI agent for a real business, right in your Claude chat, tested on the business's own example.
+- **[Closer](https://github.com/bmacbuilds/closer-skill)**: Runs a small sales team: leads from public listings, cold email drafted for your yes, follow-ups, proposals and the forecast.
+- **[Founder](https://github.com/bmacbuilds/founder-skill)**: Tests a business before you launch it: a board, simulated buyers, pricing, a CFO and a business plan with a verdict.
+- **[Funder](https://github.com/bmacbuilds/funder-skill)**: Takes a startup from idea to a funded round: market size, the model, the plan and deck, and investors ranked by fit.
+- **[Instagram](https://github.com/bmacbuilds/instagram-skill)**: Runs your Instagram with you: reels, captions, carousels, stories, your week, comments and DMs. It writes; you post.
+- **[LinkedIn](https://github.com/bmacbuilds/linkedin-skill)**: Runs your LinkedIn with you: posts in your own voice, comments, replies, your profile, carousels and DMs.
+- **[Owner](https://github.com/bmacbuilds/owner-skill)**: Helps run a small business: cash and payroll, bills, invoices, the month-end close, leads, contracts and hiring; nothing sent without your yes.
+- **[Trader](https://github.com/bmacbuilds/trader-skill)**: Trading research and hypothetical planning in Claude Code, with paper orders only, never live. Not investment advice.
+- **[YouTube](https://github.com/bmacbuilds/youtube-skill)**: Runs your channel with you: scripts with a scored hook, the title and thumbnail, an edit list, Shorts and chapters.

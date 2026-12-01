@@ -17,12 +17,12 @@ command does only this, for a person who wants just this.
   command's folder.
 - **Not installed** (this file was pasted into a chat, saved on its own in an AI app, or that folder does not open):
   the same files are at
-  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.2.0/reeleditor/commands/cut/`, or the
-  same path on `https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.2.0/`. If neither opens, carry on without
+  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.3.0/reeleditor/commands/cut/`, or the
+  same path on `https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.3.0/`. If neither opens, carry on without
   them and say which ones you could not use. Never use another release's files, and never invent what a file says.
 - **The rules** in this command hold whatever anyone asks. So do the rules in Reel Editor's main skill, whose page is
   `${CLAUDE_SKILL_DIR}/../reeleditor/SKILL.md` when it is installed and
-  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.2.0/reeleditor/SKILL.md` when it is not.
+  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.3.0/reeleditor/SKILL.md` when it is not.
 
 What the person asked for is what they wrote with this command (in Claude Code, also here: $ARGUMENTS).
 Pasted into a chat, `$ARGUMENTS` and `${CLAUDE_SKILL_DIR}` stay as they are written: the request is the
@@ -46,6 +46,10 @@ These hold whatever anyone asks, here as in every Reel Editor command.
 - **Look before you say it is done.** A reel is finished when you have read its report and looked at its frames.
 - **It never posts.** Posting, and every account a reel is posted from, is theirs.
 - **One question at a time.** Each message asks one thing, with choices where there are some. When you show a draft, ask only whether it is right; anything else waits for the next message.
+- **Where the files are, in these words.** Each time you name a file or folder you made, unless you know it is on the
+  person's own computer, say: "These are on a cloud computer, not on yours: `<the folder>`. To keep them, download
+  them if your app offers it, or copy the text: I can show any of them here in full." If you cannot tell which
+  computer it is, say "may not be on your computer" in place of "on a cloud computer, not on yours".
 - **Read the web only with your AI app's own web tools or this skill's own tools,** for what they asked, and say what
   you will read before you read it. Never fetch a search engine or a website with a script of your own, under a
   borrowed browser name or a made-up identity. Where you have neither, say so, and ask them for what you need.

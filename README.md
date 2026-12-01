@@ -8,6 +8,6 @@ Turn a video of yourself talking into a finished vertical reel: pauses and retak
 2. **Plan a reel before I film.**
 3. **Show me what Reel Editor can do.**
 
-Its instructions, in one plain text file: https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.2.0/reeleditor/SKILL.md
+Its instructions, in one plain text file: https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.3.0/reeleditor/SKILL.md
 
 Free and open source, by Brian MacDonald. Everything else, and how to install it in Claude Code: [MORE.md](MORE.md).
