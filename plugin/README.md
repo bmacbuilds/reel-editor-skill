@@ -6,4 +6,6 @@ Turns a talking-head phone video into a finished vertical reel, with captions, a
 
 Its skills are in `skills/`. How else to use it, on a phone or a computer: https://github.com/bmacbuilds/reel-editor-skill
 
+Part of the Ownbox Free Skills Library: https://www.ownbox.io/free-skills
+
 Free and open source under the MIT license, by Brian MacDonald.
