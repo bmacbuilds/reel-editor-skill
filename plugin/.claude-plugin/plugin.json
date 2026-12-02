@@ -1,0 +1,21 @@
+{
+  "name": "reeleditor",
+  "description": "Turns a talking-head phone video into a finished vertical reel, with captions, a hook, cards and camera moves on the words you say, and plans a reel before you film.",
+  "version": "1.4.0",
+  "author": {
+    "name": "Brian MacDonald",
+    "url": "https://github.com/bmacbuilds"
+  },
+  "homepage": "https://github.com/bmacbuilds/reel-editor-skill",
+  "repository": "https://github.com/bmacbuilds/reel-editor-skill",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": [
+    "claude-code",
+    "claude-skills",
+    "video-editing",
+    "reels",
+    "captions",
+    "short-form-video"
+  ]
+}
