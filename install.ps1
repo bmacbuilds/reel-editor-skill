@@ -19,7 +19,7 @@ param(
 $ErrorActionPreference = "Stop"
 $Fallback = "bmac-reeleditor"
 $ReleaseUrl = if ($env:REELEDITOR_RELEASE_URL) { $env:REELEDITOR_RELEASE_URL } else {
-  "https://github.com/bmacbuilds/reel-editor-skill/archive/refs/tags/v1.5.0.zip" }
+  "https://github.com/bmacbuilds/reel-editor-skill/archive/refs/tags/v1.5.1.zip" }
 $Marker = ".reeleditor-install"
 $Commands = @("cut", "plan", "setup")   # written by scripts/sync.py from skill.json
 

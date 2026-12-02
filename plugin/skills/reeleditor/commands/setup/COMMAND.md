@@ -9,6 +9,8 @@ description: >-
 
 # Set up, check or remove the editor
 
+**Needs the full install:** the scripts named here are not in this plugin. When the work needs one, tell the person it needs the full install: https://github.com/bmacbuilds/reel-editor-skill
+
 The editor is the part of Reel Editor that cuts video. It runs on a Mac or Linux computer, through Claude Code. The
 person leaves knowing what is on their computer, and with the editor ready, or removed, as they asked.
 

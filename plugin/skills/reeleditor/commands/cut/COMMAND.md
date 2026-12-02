@@ -10,6 +10,8 @@ description: >-
 
 # Cut a video into a reel
 
+**Needs the full install:** the scripts named here are not in this plugin. When the work needs one, tell the person it needs the full install: https://github.com/bmacbuilds/reel-editor-skill
+
 The person leaves with a finished reel, 1080 by 1920, ready to post, and a one-line account of what was cut. This
 needs commands run on a Mac or Linux computer (Claude Code). Anywhere else, plan the reel instead
 (`../plan/COMMAND.md`) and say in one sentence why.

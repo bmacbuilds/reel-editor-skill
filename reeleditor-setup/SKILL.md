@@ -17,12 +17,12 @@ command does only this, for a person who wants just this.
   command's folder.
 - **Not installed** (this file was pasted into a chat, saved on its own in an AI app, or that folder does not open):
   the same files are at
-  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.0/reeleditor/commands/setup/`, or the
-  same path on `https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.5.0/`. If neither opens, carry on without
+  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.1/reeleditor/commands/setup/`, or the
+  same path on `https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.5.1/`. If neither opens, carry on without
   them and say which ones you could not use. Never use another release's files, and never invent what a file says.
 - **The rules** in this command hold whatever anyone asks. So do the rules in Reel Editor's main skill, whose page is
   `${CLAUDE_SKILL_DIR}/../reeleditor/SKILL.md` when it is installed and
-  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.0/reeleditor/SKILL.md` when it is not.
+  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.1/reeleditor/SKILL.md` when it is not.
 
 What the person asked for is what they wrote with this command (in Claude Code, also here: $ARGUMENTS).
 Pasted into a chat, `$ARGUMENTS` and `${CLAUDE_SKILL_DIR}` stay as they are written: the request is the
