@@ -1,9 +1,9 @@
 {
   "name": "reeleditor",
   "displayName": "Reel Editor",
-  "privacyPolicyUrl": "https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.1/plugin/PRIVACY.md",
+  "privacyPolicyUrl": "https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.2/plugin/PRIVACY.md",
   "description": "Turns a talking-head phone video into a finished vertical reel, with captions, a hook, cards and camera moves on the words you say, and plans a reel before you film.",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "author": {
     "name": "Brian MacDonald",
     "url": "https://github.com/bmacbuilds"

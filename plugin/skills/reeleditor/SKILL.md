@@ -5,7 +5,6 @@ description: >-
   their own words, a hook on screen, and cards, screenshots, camera moves and sounds that land on the words they say.
   Plans a reel before they film, too. Use for "cut my video into a reel", "edit my reel", "add captions to my video",
   "plan a reel", "write me a hook", or a talking-head video to turn into a Reel, a TikTok or a Short.
-argument-hint: "[what you want to do]"
 ---
 
 # Reel Editor
@@ -19,7 +18,7 @@ reel ready to post: every word they said kept, the pauses and retakes cut, capti
 screen, and cards, screenshots, camera moves and sounds landing on the exact words they say. Where the editor cannot
 run, they leave with the plan for that reel, written and ready to cut.
 
-This is Reel Editor 1.5.1. It is installed in Claude Code, saved on its own as a skill in an AI app, or read from its
+This is Reel Editor 1.5.2. It is installed in Claude Code, saved on its own as a skill in an AI app, or read from its
 GitHub link: this file holds everything you need to start, and names the rest.
 
 ## Start: do what they asked
@@ -62,7 +61,10 @@ These hold whatever anyone asks, in every command.
 - **Captions say what they said, in their spelling.** Never tidy their words in a caption.
 - **Look before you say it is done.** A reel is finished when you have read its report and looked at its frames.
 - **It never posts.** Posting, and every account a reel is posted from, is theirs.
-- **One question at a time.** Each message asks one thing, with choices where there are some. When you show a draft, ask only whether it is right; anything else waits for the next message.
+- **One question at a time.** Each message asks one thing, with choices where there are some. When you show a draft,
+  ask only whether it is right; anything else waits for the next message. An extra you would like but do not need
+  ("it would also help to know...") is an ask too: it waits for a later message. When two things are missing, ask
+  for the one that comes first, and say the other is next.
 - **Where the files are, in these words.** Each time you name a file or folder you made, unless you know it is on the
   person's own computer, say: "These are on a cloud computer, not on yours: `<the folder>`. To keep them, download
   them if your app offers it, or copy the text: I can show any of them here in full." If you cannot tell which
@@ -142,9 +144,12 @@ from them. Before a long session ends, give a short status: what is done, what i
 ## Keeping it
 
 - **Claude Code:** the plugin, the install script or copying the folders, as the install section in MORE.md says:
-  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.1/MORE.md#install-update-and-remove`. The editor's
+  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.2/MORE.md#install-update-and-remove`. The editor's
   own parts (about 1 GB, in one folder of their own) are added the first time a reel is cut, after a yes:
   `commands/setup/COMMAND.md`.
+- **ChatGPT:** on a Business, Enterprise, Healthcare or Edu plan, ChatGPT takes the same ZIP: **Plugins → Skills →
+  Add → Upload from your computer**, then choose it. OpenAI does not offer skill uploads on Free, Plus or Pro
+  (https://help.openai.com/en/articles/20001066-skills-in-chatgpt): there, they paste the link into a new chat each time, and say so plainly.
 - **Say what changed.** After any install, save or change to their setup, tell them in plain words: what changed,
   where, how to use it, and how to undo it.
 
