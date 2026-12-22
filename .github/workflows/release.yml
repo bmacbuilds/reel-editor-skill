@@ -1,0 +1,47 @@
+name: Release
+
+# When a push to main carries a new version (.claude-plugin/plugin.json), GitHub tags it v<version> and publishes its
+# release from that exact commit, the way Skill Lab's publish steps did: the main skill folder as <id>.zip and
+# <id>-<version>.zip, its SKILL.md as <repository>.md, and skill.json, with that version's notes from
+# .github/RELEASE-NOTES.md (.github/release.py). A version that already has its release is left alone.
+# It builds and attaches files from this repository and sends nothing anywhere else.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is this version new?
+        id: v
+        run: |
+          version="$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "new=no" >> "$GITHUB_OUTPUT"; echo "v$version already has its release: nothing to do"
+          else
+            echo "new=yes" >> "$GITHUB_OUTPUT"; echo "v$version is new"
+          fi
+
+      - name: Build it from this commit
+        if: steps.v.outputs.new == 'yes'
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: python3 .github/release.py "$V" "$RUNNER_TEMP/release"
+
+      - name: Tag and publish it
+        if: steps.v.outputs.new == 'yes'
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          gh release create "v$V" "$RUNNER_TEMP"/release/assets/* --target "$GITHUB_SHA" \
+            --title "$(cat "$RUNNER_TEMP/release/title.txt")" --notes-file "$RUNNER_TEMP/release/notes.md" --latest
