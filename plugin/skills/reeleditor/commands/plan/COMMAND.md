@@ -37,15 +37,17 @@ one short **line** that finishes the thought. Offer three, in different shapes, 
 
 | Shape | Title | Line under it |
 |---|---|---|
-| The news | ChatGPT Just Launched Business Agents | here's what nobody's telling you |
-| The number | 45% Of Buyers Ask AI First | up from 6% a year ago |
-| The mistake | Stop Posting Without A Hook | you lose them in the first second |
-| The how | How I Film Five Reels In An Hour | one take each |
-| The question | Is Your Website Invisible To AI? | check it in ten seconds |
-| The story | I Fired My Editor Last Week | then this happened |
+| The news | ChatGPT Just Launched Business Agents | Here's What Nobody's Telling You |
+| The number | 45% of Buyers Ask AI First | Up From 6% a Year Ago |
+| The mistake | Stop Posting Without a Hook | You Lose Them in the First Second |
+| The how | How I Film Five Reels in an Hour | One Take Each |
+| The question | Is Your Website Invisible to AI? | Check It in Ten Seconds |
+| The story | I Fired My Editor Last Week | Then This Happened |
 
-Write the title the way they would say it. The editor sets it in Title Case and keeps names such as ChatGPT and iPhone
-as they are spelled. A hook is written as the title, two spaces, then the line under it.
+Write the hook the way they would say it. The editor sets both lines in Title Case and keeps names such as ChatGPT
+and iPhone as they are spelled, so show every hook as it will be drawn, the line under it too: "That Means They're
+Too Long", never "that means they're too long". Small words inside a line stay lower case (a, an, and, at, by, for,
+in, of, on, or, the, to): "Right in Your Driveway". A hook is written as the title, two spaces, then the line under it.
 
 ## 3. The lines
 

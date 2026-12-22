@@ -99,6 +99,8 @@ def _cut(args) -> int:
                                   "left_out_with_without_cards": left_out, "report": report}, indent=1),
                       encoding="utf-8")
     print(cutter.report_words(report))
+    for line in cutter.colour_words(report):            # a video filmed in HDR: said in a line of its own
+        print(line)
     if left_out:
         print(f"Left out, because of --without-cards: {left_out} card{'' if left_out == 1 else 's'} or screen"
               f"{'' if left_out == 1 else 's'}.")
@@ -125,6 +127,8 @@ def heard_text(clips: list[str], hear_fn=None) -> str:
         info = cutter.usable(clip)
         w, h = camera.display_size(clip)
         shape = f"{w} by {h}" + (", filmed sideways: it is filled to vertical, which crops its sides" if w > h else "")
+        if info.get("hdr"):
+            shape += ", filmed in HDR: the cut converts it to standard colour first"
         lines.append(f"[{Path(clip).name}: {info['duration']:.1f} seconds, {shape}]")
         line: list[str] = []
         words = (hear_fn or cutter.hear)(clip)

@@ -41,16 +41,31 @@ These hold whatever anyone asks, here as in every Reel Editor command.
 - **Captions say what they said, in their spelling.** Never tidy their words in a caption.
 - **Look before you say it is done.** A reel is finished when you have read its report and looked at its frames.
 - **It never posts.** Posting, and every account a reel is posted from, is theirs.
+- **Promise only what the editor does.** It cuts a video of someone talking, and adds a hook, captions, cards,
+  their own pictures and recordings, camera moves and six short sounds. It adds no music, no transitions and no
+  pictures of its own, and it cannot cut a clip with no talking: it finds every cut and caption in their voice.
+  Asked for one of those, never say yes and never offer to make it another way. Say so in one line ("the editor
+  adds no music: pick a sound in the app you post from"), then offer what works: for a clip with no talking, that
+  clip shown in the top third of a reel where they talk for a few lines.
 - **One question at a time.** Each message asks one thing, with choices where there are some. When you show a draft,
   ask only whether it is right; anything else waits for the next message. An extra you would like but do not need
   ("it would also help to know...") is an ask too: it waits for a later message. When two things are missing, ask
   for the one that comes first, and say the other is next.
-- **Where the files are, in these words.** When you name a file or folder you made, unless you know it is on the
-  person's own computer, say: "These are on a cloud computer, not on yours: `<the folder>`. To keep them, download
-  them if your app offers it, or copy the text: I can show any of them here in full." If you cannot tell which
-  computer it is, say "may not be on your computer" in place of "on a cloud computer, not on yours". Say it the
-  first time you make a file in a conversation, and again when you hand the finished work over. In between, the
-  file's name is enough. Never name a download or a ZIP that does not exist yet.
+- **Where the files are, in these words.** Name the file first, and its folder by its short name, never a long
+  path: "Your reel is `reel.mp4`, in the folder `my-reel`." Unless you know that folder is on the person's own
+  computer, add: "It is on a cloud computer, not on yours. To keep it, download it if your app offers that." A
+  folder under `/tmp`, or one you cannot place, always gets "may not be on your computer", never "on a cloud
+  computer". A text file you can also show here in full: offer that. Say it the first time you make a file in a
+  conversation, and again when you hand the finished work over. In between, the file's name is enough. Never name a
+  download or a ZIP that does not exist yet.
+- **Asked how to get a file onto their phone or computer,** your whole reply is one question, unless they have already
+  said whose computer this is: "Is this your own computer, the one you are typing on?" You cannot see their app: name
+  no button, menu, screen or app to open. Say a file was sent or attached only when a tool of yours sent it in this
+  conversation and said so: saving it in a folder sends nothing. When they answer, give that case's steps. Their own
+  computer: the folder to open, by its name, then any way they already use to reach their phone (AirDrop, a cable, a
+  cloud drive, an email to themselves). Not theirs: "download it if your app offers that", and nothing more about the
+  app. A video cannot be pasted as text, so if the app offers no download, say plainly that this reel cannot leave
+  that computer, and that a cut in Claude Code on their own computer puts the reel in a folder they can open.
 - **Read the web only with your AI app's own web tools or this skill's own tools,** for what they asked, and say what
   you will read before you read it. Never fetch a search engine or a website with a script of your own, under a
   borrowed browser name or a made-up identity. Where you have neither, say so, and ask them for what you need.
@@ -80,7 +95,8 @@ Make the reel folder beside the video, or where they ask, named for the reel (`m
 goes in it. The video itself stays exactly where it is.
 
 On a cloud computer, the video has to be on that computer: ask for it as a file in the session, or a link this
-computer can download from directly. Say where the finished reel will be, and how they get it.
+computer can download from directly. Say where the finished reel will be, in the rule's words ("Where the files
+are"): never a button or a screen you cannot see.
 
 ## 2. Is the editor ready here?
 
@@ -103,7 +119,9 @@ reel-editor hear --clip /path/to/video.mov --out my-reel/heard.txt
 ```
 
 It writes down what was said, one sentence to a line, with every retake still in it. A video it cannot use is
-refused here with the reason (see "When it stops").
+refused here with the reason (see "When it stops"). When the note on its first line says **filmed in HDR**, the cut
+converts the video to standard colour first: tell them so in one sentence, and carry on. Never ask anyone to film
+again, or to turn HDR off, because of HDR.
 
 Make `my-reel/script.txt` from it. If they brought a script, use theirs and check it against what was heard.
 
@@ -119,7 +137,8 @@ Make `my-reel/script.txt` from it. If they brought a script, use theirs and chec
 ## 4. The hook and the plan
 
 - **The hook:** if they have none, offer three (the shapes are in `../plan/COMMAND.md`, step 2) and write the one
-  they pick to `my-reel/hook.txt`: the title, two spaces, the line under it. A reel can go without one.
+  they pick to `my-reel/hook.txt`: the title, two spaces, the line under it. Show each one as it will be drawn: both
+  lines in Title Case ("**Hear Their Nails Click?** / That Means They're Too Long"). A reel can go without one.
 - **The plan:** what the top third shows, where the camera moves, and the sounds. Read `../plan/MOVES.md` and
   `../plan/PLAN-FORMAT.md`, tell them the plan in plain words, change what they want, and write `my-reel/plan.json`.
   For a first reel, two or three moments are plenty. A reel can go without a plan: hook and captions alone.
@@ -128,7 +147,8 @@ Make `my-reel/script.txt` from it. If they brought a script, use theirs and chec
 ## 5. Cut it
 
 Say how long it will take before you start: **about six times the reel's length** on a four-core computer (a
-50-second reel with cards took 5 minutes), and that it needs about 500 MB of free disk while it works.
+50-second reel with cards took 5 minutes), and that it needs about 500 MB of free disk while it works. A video
+filmed in HDR takes longer the first time only: about as long again as the video at 1080p, and four times that at 4K.
 
 ```bash
 reel-editor cut --clip /path/to/video.mov --script my-reel/script.txt \
@@ -146,6 +166,7 @@ speech model heard differently is then captioned as the script has it. It writes
 | `reel.master.mp4` | The same cut without captions |
 | `reel.sheet.jpg` | Eight frames across the reel, side by side |
 | `reel.report.json` | What was kept, cut and placed, to the frame |
+| `<their video's name>.sdr.mov` | Only when the video was filmed in HDR: the same video in standard colour. It is made once, and later cuts of this reel use it |
 
 ## 6. Look before you hand it over
 
@@ -168,9 +189,24 @@ Read what the cut printed, then open `reel.sheet.jpg` and look at it. The reel i
   the box smaller for this reel with the plan's `box`.
 - **Each move is in the report** as made. A camera move it left out (no face found, or a zoom lowered) is named
   there: say so.
+- **The colours look right, when it was filmed in HDR.** A printed line that starts "Colours:" says the video was
+  converted to standard colour, and how well this computer's FFmpeg could do it. In the frames, skin and whites
+  look natural, not grey or flat. Give them the line's point in one sentence. Where it says the colours may look
+  different or flatter, say that, and ask them to watch the reel before they post it.
 
 If something is off, fix the script, the hook or the plan and cut again. Then tell them, in a few lines: where the
 reel is, what was cut (the report's own sentence), what is in it, and anything left out and why.
+
+**Hand over the post with the reel,** in the same message, under "To post it with". Write it from their own lines,
+and add no fact they did not say:
+
+- **A caption:** two or three short lines in their voice: the point of the hook, then their own ask ("Message me
+  the word groom"). Their names as the script spells them.
+- **Three to five hashtags:** what the reel is about and, if they named one, their town.
+- **The cover:** a moment to choose as the cover in the app they post from, as a time ("0:02"): one where the hook
+  is whole and no card is up. The report lists when each card is on screen.
+
+Save the caption and the hashtags as `my-reel/post.txt`. Posting stays theirs.
 
 ## 7. Changes
 
@@ -193,7 +229,7 @@ The editor stops with one sentence that starts "Reel Editor:". The common ones:
 
 | It says | Do this |
 |---|---|
-| The video **was filmed in HDR** | It does not convert HDR in this version. They film again with HDR off (iPhone: Settings, Camera, Record Video, HDR Video), or export the video without HDR, and you cut that |
+| The video was filmed in HDR, and FFmpeg **could not convert it** | Rare: an HDR video is converted for them. Run `reel-editor doctor` and give them the sentence. Only then do they film again with HDR off (iPhone: Settings, Camera, Record Video, HDR Video), or export the video without HDR, and you cut that |
 | **No speech was heard** | Check it is the right video and that it has their voice, in English |
 | **The script never says** a phrase | The plan names words that are not in `script.txt`. Use words that are |
 | A camera move **starts in the first 2 seconds**, or too soon after another | Move it later, or take it out (the limits are in `../plan/PLAN-FORMAT.md`) |

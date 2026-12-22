@@ -99,16 +99,76 @@ def transcribe_word_anchors(audio_path: str, model: str = "tiny.en") -> list[dic
         return []
 
 
+# The small words a name is joined with: "Suds on Wheels", "Bank of America", "Salt and Straw".
+_NAME_JOINS = {"of", "on", "and", "&", "the", "de", "del", "la", "le", "da", "di", "du", "van", "von", "n", "'n'"}
+
+
+def _capital(w: str) -> bool:
+    return w.lstrip("\"'([")[:1].isupper()
+
+
+def _ends_sentence(w: str) -> bool:
+    return w.rstrip("\"')]").endswith((".", "!", "?"))
+
+
+def _name_len(words: list[str], i: int, first: bool = False) -> int:
+    """How many words, from words[i], are one name: capitalised words in a row, or joined by one small word ("Suds on
+    Wheels"). Punctuation ends a name. 1 when words[i] starts none. A run too long for one caption is read as two
+    names where a small word has two or more capitalised words on each side of it ("Daniel Okafor of Shine Mobile
+    Detailing"): the first ends there. `first`: words[i] starts a sentence, so its capital may be only that ("Call
+    Joe's Bar and Grill"): when the run fits a caption without it, it stands outside the name."""
+    if not _capital(words[i]):
+        return 1
+    j, joins = i + 1, []
+    while j < len(words) and words[j - 1][-1:].isalnum():
+        if _capital(words[j]):
+            j += 1
+        elif j + 1 < len(words) and words[j].lower() in _NAME_JOINS and _capital(words[j + 1]):
+            joins.append(j)
+            j += 2
+        else:
+            break
+    if j - i <= _CHUNK_MAX_WORDS:
+        return j - i
+    edges = [i - 1, *joins, j]                    # the run's parts lie between these
+    for n, k in enumerate(joins, 1):
+        if k - edges[n - 1] > 2 and edges[n + 1] - k > 2 and k - i <= _CHUNK_MAX_WORDS:
+            return k - i
+    if first and j - i - 1 <= _CHUNK_MAX_WORDS and _capital(words[i + 1]):
+        return 1
+    return _CHUNK_MAX_WORDS
+
+
 def _chunk_script(script: str) -> list[list[str]]:
     """Up to _CHUNK_MAX_WORDS words to a caption, and no caption runs past the end of a sentence: the next sentence's
-    first word was once shown under the last words of this one ("wax right off. Use")."""
+    first word was once shown under the last words of this one ("wax right off. Use"). A name is never split
+    between two captions ("I'm Priya from Suds" / "on Wheels in Boise." once did that to a business's name): a name
+    that will not fit in the caption being filled starts the next one, and a last word that would then stand alone
+    takes the word before it down with it ("Suds on Wheels" / "in Boise."). Without a name near a break, the
+    captions are exactly what they were."""
+    words = script.split()
     groups: list[list[str]] = []
+    tails: list[int] = []                         # for each caption, how many words its last name or word has
     group: list[str] = []
-    for w in script.split():
-        group.append(w)
-        if len(group) == _CHUNK_MAX_WORDS or w.rstrip("\"')]").endswith((".", "!", "?")):
+    moved = False                                 # a name moved a break in this sentence
+    i, tail = 0, 1
+    while i < len(words):
+        n = _name_len(words, i, first=not group and (not groups or _ends_sentence(groups[-1][-1])))
+        if group and len(group) + n > _CHUNK_MAX_WORDS:
             groups.append(group)
+            tails.append(tail)
+            group, moved = [], True
+        group += words[i:i + n]
+        i, tail = i + n, n
+        ends = _ends_sentence(group[-1])
+        if len(group) >= _CHUNK_MAX_WORDS or ends:
+            if (ends and moved and len(group) == 1 and groups and len(groups[-1]) > 2 and tails[-1] == 1
+                    and not _ends_sentence(groups[-1][-1])):
+                group.insert(0, groups[-1].pop())
+            groups.append(group)
+            tails.append(tail)
             group = []
+            moved = moved and not ends
     if group:
         groups.append(group)
     return groups

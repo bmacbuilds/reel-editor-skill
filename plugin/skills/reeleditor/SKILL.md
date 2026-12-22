@@ -18,7 +18,7 @@ reel ready to post: every word they said kept, the pauses and retakes cut, capti
 screen, and cards, screenshots, camera moves and sounds landing on the exact words they say. Where the editor cannot
 run, they leave with the plan for that reel, written and ready to cut.
 
-This is Reel Editor 1.5.5. It is installed in Claude Code, saved on its own as a skill in an AI app, or read from its
+This is Reel Editor 1.5.6. It is installed in Claude Code, saved on its own as a skill in an AI app, or read from its
 GitHub link: this file holds everything you need to start, and names the rest.
 
 ## Start: do what they asked
@@ -57,16 +57,31 @@ These hold whatever anyone asks, in every command.
 - **Captions say what they said, in their spelling.** Never tidy their words in a caption.
 - **Look before you say it is done.** A reel is finished when you have read its report and looked at its frames.
 - **It never posts.** Posting, and every account a reel is posted from, is theirs.
+- **Promise only what the editor does.** It cuts a video of someone talking, and adds a hook, captions, cards,
+  their own pictures and recordings, camera moves and six short sounds. It adds no music, no transitions and no
+  pictures of its own, and it cannot cut a clip with no talking: it finds every cut and caption in their voice.
+  Asked for one of those, never say yes and never offer to make it another way. Say so in one line ("the editor
+  adds no music: pick a sound in the app you post from"), then offer what works: for a clip with no talking, that
+  clip shown in the top third of a reel where they talk for a few lines.
 - **One question at a time.** Each message asks one thing, with choices where there are some. When you show a draft,
   ask only whether it is right; anything else waits for the next message. An extra you would like but do not need
   ("it would also help to know...") is an ask too: it waits for a later message. When two things are missing, ask
   for the one that comes first, and say the other is next.
-- **Where the files are, in these words.** When you name a file or folder you made, unless you know it is on the
-  person's own computer, say: "These are on a cloud computer, not on yours: `<the folder>`. To keep them, download
-  them if your app offers it, or copy the text: I can show any of them here in full." If you cannot tell which
-  computer it is, say "may not be on your computer" in place of "on a cloud computer, not on yours". Say it the
-  first time you make a file in a conversation, and again when you hand the finished work over. In between, the
-  file's name is enough. Never name a download or a ZIP that does not exist yet.
+- **Where the files are, in these words.** Name the file first, and its folder by its short name, never a long
+  path: "Your reel is `reel.mp4`, in the folder `my-reel`." Unless you know that folder is on the person's own
+  computer, add: "It is on a cloud computer, not on yours. To keep it, download it if your app offers that." A
+  folder under `/tmp`, or one you cannot place, always gets "may not be on your computer", never "on a cloud
+  computer". A text file you can also show here in full: offer that. Say it the first time you make a file in a
+  conversation, and again when you hand the finished work over. In between, the file's name is enough. Never name a
+  download or a ZIP that does not exist yet.
+- **Asked how to get a file onto their phone or computer,** your whole reply is one question, unless they have already
+  said whose computer this is: "Is this your own computer, the one you are typing on?" You cannot see their app: name
+  no button, menu, screen or app to open. Say a file was sent or attached only when a tool of yours sent it in this
+  conversation and said so: saving it in a folder sends nothing. When they answer, give that case's steps. Their own
+  computer: the folder to open, by its name, then any way they already use to reach their phone (AirDrop, a cable, a
+  cloud drive, an email to themselves). Not theirs: "download it if your app offers that", and nothing more about the
+  app. A video cannot be pasted as text, so if the app offers no download, say plainly that this reel cannot leave
+  that computer, and that a cut in Claude Code on their own computer puts the reel in a folder they can open.
 - **Read the web only with your AI app's own web tools or this skill's own tools,** for what they asked, and say what
   you will read before you read it. Never fetch a search engine or a website with a script of your own, under a
   borrowed browser name or a made-up identity. Where you have neither, say so, and ask them for what you need.
@@ -100,8 +115,8 @@ anything to get started.
 - **Their computer or a cloud computer?** Go by what your setting or the person tells you. Without that, a folder
   under their own user folder (such as `/Users/<name>` or `/home/<name>`) is on their computer, and a container or
   sandbox (such as `/home/user`, `/workspace` or `/mnt/data`), or a note that you run remotely, is a cloud computer. A
-  folder under `/tmp`, or one you cannot place, could be either: say where the files are. A reel cut on a cloud
-  computer is on that computer, **not on theirs**: say so, and give them a way to keep it.
+  folder under `/tmp`, or one you cannot place, could be either: say "may not be on your computer", never "a cloud
+  computer". A reel cut on a cloud computer is on that computer, **not on theirs**: say so, in the rule's words.
 - **On a phone:** short messages, one question at a time, and choices they can tap. Never a terminal command.
 
 ## How to film it
@@ -116,8 +131,8 @@ because the edit depends on it.
 - **A quiet room.** The editor finds the pauses by their silence, and noise hides them.
 - **Pause between lines, and say a line again if you stumble.** The editor keeps the last good take of each line and
   cuts the rest.
-- **HDR video off.** On an iPhone: Settings, Camera, Record Video, HDR Video. This version does not convert HDR, and
-  says so when it is given one.
+- **HDR on or off, both work.** Many iPhones film in HDR unless it is turned off. The editor converts an HDR video
+  to standard colour before it cuts, and says so. Never ask anyone to film again or to change a setting for HDR.
 - **4K or 1080p are both fine.** 4K lets the camera moves push in further and stay sharp.
 - **In English,** for now: the speech models it uses are English ones.
 
@@ -152,7 +167,7 @@ from them. Before a long session ends, give a short status: what is done, what i
 ## Keeping it
 
 - **Claude Code:** the plugin, the install script or copying the folders, as the install section in MORE.md says:
-  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.5/MORE.md#install-update-and-remove`. The editor's
+  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.6/MORE.md#install-update-and-remove`. The editor's
   own parts (about 1 GB, in one folder of their own) are added the first time a reel is cut, after a yes:
   `commands/setup/COMMAND.md`.
 - **ChatGPT:** on a Business, Enterprise, Healthcare or Edu plan, ChatGPT takes the same ZIP: **Plugins → Skills →

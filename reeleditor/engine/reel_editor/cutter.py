@@ -758,17 +758,47 @@ def _ink_columns(png: str, width: int, height: int) -> tuple[int, int]:
     return (cols[0], cols[-1]) if cols else (width // 2, width // 2)
 
 
+# ── HDR: a phone's HDR video, made standard before it is cut ─────────────────────────────────────────────────────
+# iPhones film in HDR by default (HLG), and many Android phones do too (PQ). Cut as it is, an HDR video posts washed
+# out. So an HDR clip is converted once, with FFmpeg alone, into a standard-colour copy (SDR, BT.709) in the reel
+# folder, and the cut is made from the copy. The way depends on what this computer's FFmpeg can do:
+#   tonemap   zscale and tonemap (an FFmpeg built with zimg): linear light, BT.2020 to BT.709, highlights eased in;
+#   table     the same sums written into a 3D table that FFmpeg's own lut3d reads, for an FFmpeg without zscale;
+#   plain     the colour matrix alone, for an FFmpeg with neither: the picture is flatter, and the cut says so.
+# HDR's reference white is 203 nits (ITU-R BT.2408): it becomes SDR's white. A phone's highlights reach about 1000
+# nits; FFmpeg's Mobius curve eases those in under white and leaves everything below its knee exactly as it was.
 _HDR_TRANSFERS = {"smpte2084", "arib-std-b67"}          # PQ and HLG, the two HDR transfers phones record in
+_HDR_WHITE, _HDR_PEAK, _HDR_KNEE = 203.0, 1000.0, 0.3
+_HDR_NEEDS = {"tonemap": {"zscale", "tonemap"}, "table": {"lut3d"}, "plain": set()}       # each way's FFmpeg filters
+_HDR_CUBE = "hdr-to-sdr.cube"
+_SDR_TAGS = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+_UNTAGGED = ("", "unknown", "unspecified", "reserved")
 
 
 def color_transfer(path: str) -> str:
     """The video's colour transfer as ffprobe names it ('bt709', 'smpte2084', …), or '' when it is untagged or can't
     be read. An HDR recording cut as it is shows washed out wherever the reel is posted; reading the transfer first
-    turns that into a refusal that names the fix."""
+    is how an HDR clip is known, and converted before the cut."""
     rc, out = _run_bytes(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_transfer",
                           "-of", "default=noprint_wrappers=1:nokey=1", str(path)])
     trc = out.decode("utf-8", "replace").strip().lower() if rc == 0 else ""
     return "" if trc in ("unknown", "unspecified") else trc
+
+
+def color_tags(path: str) -> dict:
+    """The picture's colour tags as ffprobe names them: {color_space, color_primaries, color_range, comment}, each ''
+    when the file does not say. `comment` is the file's own note (to_sdr writes one on every copy it makes)."""
+    import json
+    rc, out = _run_bytes(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=color_space,color_primaries,color_range:format_tags=comment", "-of", "json",
+                          str(path)])
+    try:
+        data = json.loads(out.decode("utf-8", "replace")) if rc == 0 else {}
+    except ValueError:
+        data = {}
+    stream = (data.get("streams") or [{}])[0]
+    tags = {k: str(stream.get(k) or "").lower() for k in ("color_space", "color_primaries", "color_range")}
+    return dict(tags, comment=str(((data.get("format") or {}).get("tags") or {}).get("comment") or ""))
 
 
 def _run_bytes(cmd: list[str]) -> tuple[int, bytes]:
@@ -776,8 +806,147 @@ def _run_bytes(cmd: list[str]) -> tuple[int, bytes]:
     try:
         p = subprocess.run(cmd, capture_output=True, timeout=60)
         return p.returncode, p.stdout
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         return -1, b""
+
+
+def hdr_cube(trc: str, wide: bool = True, size: int = 65) -> str:
+    """The 'table' way, as the text of a .cube file: for every HDR colour (the clip's own signal, red changing
+    fastest), the standard colour the 'tonemap' way gives it. The same sums, in the same order: the signal to light
+    with white at 1.0 (HLG's curve and the 1.2 a 1000-nit screen gives it, or PQ's), BT.2020 to BT.709 when `wide`,
+    the brightest channel eased under white by FFmpeg's Mobius curve with the others scaled alike, then the 2.4 gamma
+    of a standard screen."""
+    import math
+    top = _HDR_PEAK / _HDR_WHITE
+    if trc == "arib-std-b67":
+        a, b, c = 0.17883277, 0.28466892, 0.55991073
+
+        def light(x: float) -> float:
+            return top * ((x * x / 3 if x <= 0.5 else (math.exp((x - c) / a) + b) / 12) ** 1.2)
+    else:
+        m1, m2, c1, c2, c3 = 2610 / 16384, 2523 / 32, 3424 / 4096, 2413 / 128, 2392 / 128
+
+        def light(x: float) -> float:
+            p = x ** (1 / m2)
+            return 10000 / _HDR_WHITE * (max(p - c1, 0.0) / (c2 - c3 * p)) ** (1 / m1)
+    axis = [light(i / (size - 1)) for i in range(size)]
+    to_709 = (((1.660491, -0.587641, -0.072850), (-0.124550, 1.132900, -0.008349), (-0.018151, -0.100579, 1.118730))
+              if wide else ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)))
+    j = _HDR_KNEE
+    ka = -j * j * (top - 1) / (j * j - 2 * j + top)
+    kb = (j * j - 2 * j * top + top) / (top - 1)
+    ks = (kb * kb + 2 * kb * j + j * j) / (kb - ka)
+    rows = [f"LUT_3D_SIZE {size}"]
+    for b0 in axis:
+        for g0 in axis:
+            for r0 in axis:
+                rgb = [k[0] * r0 + k[1] * g0 + k[2] * b0 for k in to_709]
+                most = max(max(rgb), 1e-6)
+                gain = 1.0 if most <= j else ks * (most + ka) / (most + kb) / most
+                rows.append("%.6f %.6f %.6f" % tuple(min(max(v * gain, 0.0), 1.0) ** (1 / 2.4) for v in rgb))
+    return "\n".join(rows) + "\n"
+
+
+def sdr_filter(how: str, trc: str, tags: dict, tidy: bool = False) -> str:
+    """The FFmpeg filter chain that makes an HDR picture standard, the `how` way. The clip's own tags are used where
+    it has them; where it has none, it is read as phones write HDR: BT.2020, limited range. With `tidy`, the frames'
+    HDR brightness notes are dropped too, so a newer FFmpeg does not write them onto a standard-colour copy."""
+    if tidy:
+        return sdr_filter(how, trc, tags) + ",sidedata=mode=delete"
+    if how == "tonemap":
+        told = "".join(f":{opt}={value}" for opt, tag, value in (("min", "color_space", "bt2020nc"),
+                                                                 ("pin", "color_primaries", "bt2020"),
+                                                                 ("rin", "color_range", "tv"))
+                       if tags.get(tag, "") in _UNTAGGED)
+        return (f"zscale=tin={trc}{told}:t=linear:p=bt709:npl={_HDR_WHITE:g},format=gbrpf32le,"
+                f"tonemap=tonemap=mobius:param={_HDR_KNEE:g}:peak={_HDR_PEAK / _HDR_WHITE:.4f}:desat=0,"
+                "zscale=tin=linear:pin=bt709:t=bt709:p=bt709:m=bt709:r=tv,format=yuv420p")
+    matrix = tags.get("color_space") if tags.get("color_space") in ("bt709", "smpte170m", "bt470bg") else "bt2020"
+    read = f"scale=in_color_matrix={matrix}:in_range={'pc' if tags.get('color_range') in ('pc', 'jpeg') else 'tv'}"
+    if how == "table":
+        return (f"{read},format=gbrp16le,lut3d=file={_HDR_CUBE}:interp=tetrahedral,"
+                "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p")
+    return f"{read}:out_color_matrix=bt709:out_range=tv,format=yuv420p"
+
+
+def _hdr_table(trc: str, tags: dict, folder: Path) -> None:
+    """Write the 'table' way's table where FFmpeg will run, so the filter names it without a path."""
+    (folder / _HDR_CUBE).write_text(hdr_cube(trc, wide=tags.get("color_primaries", "") in (*_UNTAGGED, "bt2020")))
+
+
+def sdr_way(clip: str, trc: str, filters: set[str] | None = None) -> tuple[str, str]:
+    """How this computer's FFmpeg will make an HDR clip standard → ('tonemap' | 'table' | 'plain', its filter
+    chain): the first way whose filters FFmpeg lists and that really converts the clip's first frame (a filter that
+    is listed can still refuse a clip). An HDR clip is refused only when no way can."""
+    import tempfile
+    from . import ffmpeg_needs
+    have = ffmpeg_needs.listed("-filters") if filters is None else filters
+    tags, src, why = color_tags(clip), str(Path(clip).resolve()), "FFmpeg could not read its picture"
+    with tempfile.TemporaryDirectory(prefix="reel-editor-hdr-") as tmp:
+        for how, needs in _HDR_NEEDS.items():
+            if not needs <= have:
+                continue
+            if how == "table":
+                _hdr_table(trc, tags, Path(tmp))
+            chain = sdr_filter(how, trc, tags, tidy="sidedata" in have)
+            rc, out = _run(["ffmpeg", "-v", "error", "-i", src, "-map", "0:v:0", "-frames:v", "1", "-vf", chain,
+                            "-f", "null", "-"], cwd=Path(tmp), timeout=120)
+            if rc == 0:
+                return how, chain
+            why = (out.strip().splitlines() or [why])[-1][:200]
+            if not Path(src).is_file():
+                break
+    raise VendorError("cutter", "input",
+                      f"{Path(clip).name} was filmed in HDR ({trc}), and FFmpeg on this computer could not convert "
+                      f"it to standard colour ({why}). Film with HDR off (on an iPhone: Settings, Camera, Record "
+                      f"Video, HDR Video off), or export this video without HDR, and cut that instead")
+
+
+def to_sdr(clip: str, info: dict, dest: Path) -> str:
+    """An HDR clip's standard-colour copy at `dest`, made the way `usable` found (`info['sdr']`, with its filter
+    chain): the same picture size and frames, tagged BT.709, with the clip's first sound track as it is heard. A copy
+    already there from an earlier cut of the same video, made the same way, is used as it is, so only the first cut
+    waits for it."""
+    src, how, trc = Path(clip).resolve(), info["sdr"], info["hdr"]
+    note = f"Reel Editor: {src.name} ({info['size']} bytes), filmed in HDR ({trc}), in standard colour ({how})"
+    if dest.is_file() and dest.stat().st_mtime >= src.stat().st_mtime and color_tags(str(dest))["comment"] == note:
+        return str(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(dest.stem + ".part" + dest.suffix)
+    if how == "table":
+        _hdr_table(trc, color_tags(clip), dest.parent)
+    rc, out = _run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-map", "0:v:0", "-map", "0:a:0", "-vf",
+                    info["sdr_filter"], "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p",
+                    *_SDR_TAGS, "-c:a", "pcm_s16le", "-map_metadata", "-1", "-metadata", f"comment={note}",
+                    str(part)], cwd=dest.parent, timeout=max(1800.0, info["duration"] * 120 + 600))
+    (dest.parent / _HDR_CUBE).unlink(missing_ok=True)
+    made = _probe(str(part)) if rc == 0 else {}
+    if not (made and made["has_video"] and made["has_audio"] and abs(made["duration"] - info["duration"]) <= 1.0
+            and color_transfer(str(part)) == "bt709"):
+        part.unlink(missing_ok=True)
+        raise RetryableError(f"FFmpeg could not convert {src.name} from HDR to standard colour "
+                             f"(exit {rc}): {out[-300:]}. Try the cut again")
+    part.replace(dest)
+    return str(dest)
+
+
+_COLOUR_WORDS = {
+    "tonemap": "Colours: {clip} was filmed in HDR, so it was converted to standard colour before the cut. Bright "
+               "highlights may look a little softer than on the phone.",
+    "table": "Colours: {clip} was filmed in HDR. This computer's FFmpeg has no tone-mapping filters (zscale and "
+             "tonemap), so the editor converted it to standard colour with a table of its own: the colours may look "
+             "a little different, so watch the reel once before posting.",
+    "plain": "Colours: {clip} was filmed in HDR, and this computer's FFmpeg could only convert it the plainest way: "
+             "the colours will look flatter than on the phone. Watch the reel before posting. An FFmpeg with zscale "
+             "or lut3d, or filming with HDR off, gives full colour.",
+}
+
+
+def colour_words(report: dict) -> list[str]:
+    """One plain line for each clip that was filmed in HDR: that its colours were converted, and how well."""
+    return [_COLOUR_WORDS[c["how"]].format(clip=c["clip"]) + f" Its standard-colour copy, {Path(c['copy']).name}, "
+            "is kept beside the reel, so the next cut of this video is quicker."
+            for c in report.get("colour") or []]
 
 
 # ── takes: the strip that follows the finger ─────────────────────────────────────────────────────────────────────
@@ -980,8 +1149,9 @@ def hear(path: str, *, model: str | None = None) -> list[dict]:
 
 
 def usable(clip: str) -> dict:
-    """A clip the cutter can use → what FFmpeg reads of it ({duration, has_video, has_audio, size}). One it cannot
-    use is refused in words: not a video with sound, or filmed in HDR."""
+    """A clip the cutter can use → what FFmpeg reads of it ({duration, has_video, has_audio, size}). One filmed in
+    HDR also says so, and how it will be made standard before the cut: {hdr, sdr, sdr_filter} (see sdr_way). A clip
+    it cannot use is refused in words: not a video with sound, or HDR that this computer's FFmpeg cannot convert."""
     info = _probe(clip)
     name = Path(clip).name
     if not (info["has_video"] and info["has_audio"] and info["duration"] > 0):
@@ -991,11 +1161,8 @@ def usable(clip: str) -> dict:
                           f"{'sound' if info['has_audio'] else 'no sound'}, {info['duration']:.1f} seconds)")
     trc = color_transfer(clip)
     if trc in _HDR_TRANSFERS:
-        raise VendorError("cutter", "input",
-                          f"{name} was filmed in HDR ({trc}), which this version does not convert, and an "
-                          f"HDR reel shows washed out where it is posted. Film with HDR off (on an iPhone: "
-                          f"Settings, Camera, Record Video, HDR Video off), or export this video without HDR, "
-                          f"and cut that instead")
+        how, chain = sdr_way(clip, trc)
+        info = dict(info, hdr=trc, sdr=how, sdr_filter=chain)
     return info
 
 
@@ -1025,7 +1192,16 @@ def edit(clips: list[str], script_text: str, screens: dict[str, str] | None, *, 
         raise VendorError("cutter", "input", "the script is empty, so there is nothing to cut to")
     files = dict(screens or {})
     screens = {screen_key(k): v for k, v in files.items()}
-    durations = [usable(c)["duration"] for c in clips]
+    infos = [usable(c) for c in clips]
+    durations = [i["duration"] for i in infos]
+    given, clips, colour = [str(Path(c).resolve()) for c in clips], list(clips), []
+    for n, info in enumerate(infos):                  # a clip filmed in HDR is cut from its standard-colour copy
+        if info.get("hdr"):
+            twins = len({g for g in given[:n] if g != given[n] and Path(g).stem == Path(given[n]).stem})
+            copy = Path(out).resolve().parent / f"{Path(given[n]).stem}{f'-{twins + 1}' if twins else ''}.sdr.mov"
+            clips[n] = to_sdr(given[n], info, copy)
+            durations[n] = _probe(clips[n])["duration"]
+            colour.append({"clip": Path(given[n]).name, "filmed": info["hdr"], "how": info["sdr"], "copy": clips[n]})
     hear_fn = hear_fn or hear
     heard = _heard([hear_fn(c) for c in clips])
     chosen = choose_takes(script, heard)              # only to find retakes and to time shots: never what stays
@@ -1065,6 +1241,8 @@ def edit(clips: list[str], script_text: str, screens: dict[str, str] | None, *, 
                      "start": w["start"], "end": w["end"]} for w in windows],
         "hook": bool(hook),
     }
+    if colour:
+        report["colour"] = colour
     if motion:
         report["layered"] = made
     log.info("cutter.cut", job_id=job_id, **{k: v for k, v in report.items() if k != "screens"},
