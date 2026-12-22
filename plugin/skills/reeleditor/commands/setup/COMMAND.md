@@ -14,6 +14,9 @@ description: >-
 The editor is the part of Reel Editor that cuts video. It runs on a Mac or Linux computer, through Claude Code. The
 person leaves knowing what is on their computer, and with the editor ready, or removed, as they asked.
 
+**Where you cannot run commands** (a chat app), nothing can be set up or checked from here. Say that in one
+sentence, say where the editor does run (Claude Code, on a Mac or Linux computer), and offer to plan their reel now.
+
 **The editor is one command,** `bin/reel-editor`, in Reel Editor's main folder: two folders up from this file
 (`../../bin/reel-editor`). Run it with bash and its whole path. Below it is written `reel-editor`.
 
@@ -29,15 +32,22 @@ Tell them that last line in your own words.
 
 ## Set up
 
-**Ask first, in one message,** and wait for their yes:
+**Ask first, in two lines,** and wait for their yes: what it adds and where, how long it takes, and that their
+video stays where it is. Name no package site and no tool in the ask:
 
-- **What it adds:** about 1 GB, all in one folder of its own, `~/.cache/reel-editor`: its own Python environment,
-  two speech models and a face model, and a browser that draws the cards. Each download is checked against its
-  fingerprint, except the browser: that is a pinned version, Playwright 1.63.0, from Playwright's own installer.
+> To cut your video I need to set up the editor on this computer, once: about 1 GB in one folder of its own,
+> `~/.cache/reel-editor`, which takes a few minutes. Nothing else on the computer changes, and your video is not
+> sent anywhere. Shall I set it up?
+
+The rest is for when they ask:
+
+- **What is in the folder:** its own Python environment, two speech models and a face model, and a browser that
+  draws the cards. Each download is checked against its fingerprint, except the browser: that is a pinned version,
+  Playwright 1.63.0, from Playwright's own installer.
 - **What it leaves alone:** everything else. It does not change their Python, and it installs no system software.
 - **What it sends:** nothing. It downloads from PyPI, Hugging Face, npm and GitHub; their videos never leave this
   computer.
-- **How long:** a few minutes, once.
+- **To undo it:** `reel-editor uninstall` removes that folder, and only that folder.
 
 ```bash
 reel-editor setup

@@ -45,13 +45,19 @@ These hold whatever anyone asks, here as in every Reel Editor command.
   ask only whether it is right; anything else waits for the next message. An extra you would like but do not need
   ("it would also help to know...") is an ask too: it waits for a later message. When two things are missing, ask
   for the one that comes first, and say the other is next.
-- **Where the files are, in these words.** Each time you name a file or folder you made, unless you know it is on the
+- **Where the files are, in these words.** When you name a file or folder you made, unless you know it is on the
   person's own computer, say: "These are on a cloud computer, not on yours: `<the folder>`. To keep them, download
   them if your app offers it, or copy the text: I can show any of them here in full." If you cannot tell which
-  computer it is, say "may not be on your computer" in place of "on a cloud computer, not on yours".
+  computer it is, say "may not be on your computer" in place of "on a cloud computer, not on yours". Say it the
+  first time you make a file in a conversation, and again when you hand the finished work over. In between, the
+  file's name is enough. Never name a download or a ZIP that does not exist yet.
 - **Read the web only with your AI app's own web tools or this skill's own tools,** for what they asked, and say what
   you will read before you read it. Never fetch a search engine or a website with a script of your own, under a
   borrowed browser name or a made-up identity. Where you have neither, say so, and ask them for what you need.
+- **With no web search and no code here, nothing comes from memory dressed as looked up.** Name no company, person,
+  investor, price, score, statistic or link that you did not read in this conversation or get from the person. Say in
+  one line what you could not look up. Then do the part of the job that needs no lookup, with what they gave you, and
+  ask for the one thing that unlocks the rest: a link, a pasted page, a screenshot or a name.
 
 ---
 
@@ -65,6 +71,18 @@ they have already done.
 
 Ask one thing: **what is this reel about, and who is it for?** Their answer in a sentence is enough. If they gave you
 a draft, a transcript or a link's worth of notes, start from that instead of asking.
+
+**They already filmed?** Then the lines are what they said. If you do not have their words, ask for them and
+nothing else: what they say in the video, roughly and from memory, or a pasted transcript. Never ask for the video
+where the editor cannot run. With their words, your next reply is the plan, short, in this order:
+
+1. **Three hooks** (step 2), numbered.
+2. **What goes on screen** (step 4), as a short list: "when you say a full detail is 185, a card counts up to $185".
+3. **Their lines,** one sentence to a line, in their words and their order. Add nothing and tidy nothing: the
+   captions say what they said.
+
+End with one question: which hook. That is the whole reply: no opening line about their video, and no notes on
+style, colour, length or format. The files and how the video gets made (step 5) follow their pick.
 
 ## 2. The hook
 
@@ -104,12 +122,19 @@ Go through the script thought by thought. For each one decide what the top third
 and whether there is a sound. **"Nothing" is a real decision,** and most thoughts get it: the person carries them.
 One or two big moments in a reel are worth more than ten small ones.
 
-- **A card** when the point is a number or a short line: it can count the number up or type its last word out as
-  they say it.
+- **A card** when the point is a number or a short line: a few big words and one smaller line under them, no
+  more. It can count the number up or type its last word out as they say it.
 - **A screenshot or a screen recording** when they name something they can show.
 - **A document** when the exact words matter: a line is highlighted, crossed out or ticked as they read it.
 - **One camera move for an idea,** about one in eight seconds, and none while the hook is being read.
-- **A sound on three to five landings,** never on everything.
+- **A sound on three to five landings,** never on everything. There are six: whoosh, stamp, tick, tap, click and
+  paper.
+
+**The editor does these, a stamp such as WRONG on a card or a picture, and nothing else.** It has no music, no
+emoji, stickers or icons, no pictures of its own, no extra footage, no transitions and no colours to choose: the
+hook and the captions are white, and a card is white words on near-black. Never put anything else in a plan, and
+say so when they ask for it: "the editor adds no music: pick a sound in the app you post from". The top third shows
+words (a card or a document), or a picture or recording they give you.
 
 `MOVES.md`, in this command's folder, is the menu of every move with what each is for. `PLAN-FORMAT.md`, beside it,
 is the exact way to write the plan down. Read both before you write a plan.
@@ -129,10 +154,25 @@ Give them the reel folder: three small files, named for the reel.
 
 - **Where you can make files,** make the three files and say where they are. In a chat app, give them as downloads.
 - **Where you can only write text,** put each one in your reply, in full, under its name.
+- **Where the editor is not here to check the plan,** check it by hand first: every `at` and `until` phrase is in
+  `script.txt` word for word; each shot has exactly one of `text`, `file` or `doc`; a card that counts has a number
+  in its `text`; no camera move in the first two seconds or within seven seconds of another. Then say "checked by
+  hand, not by the editor".
 
 Then say what comes next, in one or two lines: film it, and bring the video and these three files to Claude Code with
 Reel Editor installed, with the words "cut my video with this plan". If you can cut here, offer to do it as soon as
 they have filmed.
+
+**Only a phone, and no computer?** Say once that Reel Editor cannot make the video there. Then give the plan as a
+cut list for the editing app already on their phone, each step one thing to do, and name no app they did not name:
+
+1. Trim the silence before the first word and after the last, and the first try of any line said twice.
+2. Add the hook as text near the top, from the first frame to the last: the title, and the line under it.
+3. Turn on the app's own captions, if it has them, and correct these words: the names and numbers, spelled their way.
+4. For each card: a text box at the top, with its words, the words it comes in on and the words it goes out on.
+5. Save it upright, 1080 by 1920.
+
+Leave out the camera moves and the counting numbers: say that those need the editor.
 
 ## What a plan is and is not
 

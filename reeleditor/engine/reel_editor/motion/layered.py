@@ -149,13 +149,18 @@ def draw_assets(data: dict, windows: list[dict], page: Path) -> None:
 
 # ── the cut ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def caption_ass(master: str, said: str, caption_style: str | None) -> str:
-    """The captions for the master, as text: the same words, timing and style the plain cut's caption pass burns."""
+def caption_ass(master: str, said: str, caption_style: str | None, made: dict | None = None) -> str:
+    """The captions for the master, as text: the same words, timing and style the plain cut's caption pass burns.
+    `made`, when given, is filled with what the report says of them: how they were timed, how many there are, when
+    the last one ends, and their words."""
     from .. import captions as cap, ffmpeg_captions as fc
     from ..env import resolve_style, settings
     cfg = settings()
     seconds = of._probe(master)["duration"]
-    chunks = cap.build_chunks(said, seconds, cap.transcribe_word_anchors(master))
+    chunks, timed_by = cap.timed_chunks(said, master, seconds)
+    if made is not None:
+        made.update(timed_by=timed_by, count=len(chunks), words=said,
+                    last_ends=round(chunks[-1]["start"] + chunks[-1]["duration"], 2) if chunks else 0.0)
     return fc.build_ass(chunks, resolve_style(caption_style), brand_label=cfg.get("brand_label") or "",
                         accent_color=cfg.get("accent_color", "#C2F3F4"))
 
@@ -251,7 +256,9 @@ def render(*, clips: list[str], segs: list[dict], windows: list[dict], hook, box
     _ffmpeg(cmd, cwd=work, seconds=total, what="master")
 
     # the captions, white serif, burned as the plain cut's caption pass burns them (white is the same in either matrix)
-    (work / "captions.ass").write_text((ass_fn or caption_ass)(master, said, caption_style))
+    captioned: dict = {}
+    (work / "captions.ass").write_text(ass_fn(master, said, caption_style) if ass_fn
+                                       else caption_ass(master, said, caption_style, captioned))
     Path(out).unlink(missing_ok=True)
     _ffmpeg(["ffmpeg", "-y", "-v", "error", "-i", str(Path(master).resolve()), "-vf",
              f"ass=captions.ass:fontsdir={of.FONTS},format=yuv420p", "-c:v", "libx264", "-preset", q["preset"],
@@ -268,6 +275,7 @@ def render(*, clips: list[str], segs: list[dict], windows: list[dict], hook, box
         "boxes": [{"kind": x["kind"], "start": x["start"], "end": x["end"],
                    "marks": [{"mark": m["mark"], "at": m["at"]} for m in x["marks"]]} for x in (data or {}).get("boxes", [])],
         "sounds": placed,
+        **({"captions": captioned} if captioned else {}),
     }
     (work / "layered.json").write_text(json.dumps(report, indent=1))
     log.info("motion.cut", job_id=job_id, moves=len(made), boxes=len(report["boxes"]), sounds=len(placed))

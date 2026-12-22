@@ -1,6 +1,9 @@
 # Reel Editor
 
-Turn a video of yourself talking into a finished vertical reel: pauses and retakes cut, captions in your own words. For Claude and ChatGPT.
+Turn a video of yourself talking into a vertical reel: pauses and retakes cut, captions in your own words. What you get depends on where you use it:
+
+- **In Claude Code, on a Mac or Linux computer:** the finished reel, cut and captioned for you.
+- **In the Claude app or ChatGPT, on a phone or a computer:** the plan for your reel, not the video: three hooks, your lines, how to film it and what goes on screen. A chat app cannot edit video.
 
 Part of the Ownbox Free Skills Library: https://www.ownbox.app/free-skills
 
@@ -10,7 +13,7 @@ Part of the Ownbox Free Skills Library: https://www.ownbox.app/free-skills
 2. **Plan a reel before I film.**
 3. **Show me what Reel Editor can do.**
 
-Its instructions, in one plain text file: https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.5.4/reeleditor/SKILL.md
+Its instructions, in one plain text file: https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.5.5/reeleditor/SKILL.md
 
 **What it sends:** nothing to us. Reel Editor has no server, no account, no analytics and no tracking.
 

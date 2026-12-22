@@ -82,7 +82,8 @@ def _cut(args) -> int:
     try:
         cut = cutter.edit(clips, script_text, screens, out=str(out), caption_style=args.caption_style, plan=plan,
                           layered_render=functools.partial(layered.render, work=work), layered=True,
-                          hook=hk.split(args.hook))     # read here, so the hook's own spelling survives
+                          hook=hk.split(args.hook),     # read here, so the hook's own spelling survives
+                          script_captions=args.script_captions)
     except BaseException:
         if work.exists():
             print(f"The working files were kept, for a look at what went wrong: {work}", file=sys.stderr)
@@ -186,6 +187,9 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--screen", action="append", default=[], metavar="NAME=FILE", help="a picture or take the plan names")
     c.add_argument("--caption-style", default=None, help="a caption style of the look (the Standard look has Serif)")
     c.add_argument("--preset", default=None, help="a preset file (.json) that changes the look's settings")
+    c.add_argument("--script-captions", action="store_true",
+                   help="inside a line that was found, caption the script's words where a word or two was heard "
+                        "differently (use it once the person has read the script against what was heard)")
     c.add_argument("--without-cards", action="store_true",
                    help="leave out the cards and screens in the top third (no browser needed)")
     c.add_argument("--work", default=None, help="where to do the working (default: Reel Editor's own folder)")

@@ -17,12 +17,12 @@ command does only this, for a person who wants just this.
   command's folder.
 - **Not installed** (this file was pasted into a chat, saved on its own in an AI app, or that folder does not open):
   the same files are at
-  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.4/reeleditor/commands/cut/`, or the
-  same path on `https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.5.4/`. If neither opens, carry on without
+  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.5/reeleditor/commands/cut/`, or the
+  same path on `https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.5.5/`. If neither opens, carry on without
   them and say which ones you could not use. Never use another release's files, and never invent what a file says.
 - **The rules** in this command hold whatever anyone asks. So do the rules in Reel Editor's main skill, whose page is
   `${CLAUDE_SKILL_DIR}/../reeleditor/SKILL.md` when it is installed and
-  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.4/reeleditor/SKILL.md` when it is not.
+  `https://github.com/bmacbuilds/reel-editor-skill/blob/v1.5.5/reeleditor/SKILL.md` when it is not.
 - **Another command's work.** When they ask for something another Reel Editor command does, read that command's
   instructions, `${CLAUDE_SKILL_DIR}/../reeleditor/commands/<its name>/COMMAND.md` (the same path in this release when
   it is not installed), and do it here, in this conversation. Never tell them to type the command to get it.
@@ -52,13 +52,19 @@ These hold whatever anyone asks, here as in every Reel Editor command.
   ask only whether it is right; anything else waits for the next message. An extra you would like but do not need
   ("it would also help to know...") is an ask too: it waits for a later message. When two things are missing, ask
   for the one that comes first, and say the other is next.
-- **Where the files are, in these words.** Each time you name a file or folder you made, unless you know it is on the
+- **Where the files are, in these words.** When you name a file or folder you made, unless you know it is on the
   person's own computer, say: "These are on a cloud computer, not on yours: `<the folder>`. To keep them, download
   them if your app offers it, or copy the text: I can show any of them here in full." If you cannot tell which
-  computer it is, say "may not be on your computer" in place of "on a cloud computer, not on yours".
+  computer it is, say "may not be on your computer" in place of "on a cloud computer, not on yours". Say it the
+  first time you make a file in a conversation, and again when you hand the finished work over. In between, the
+  file's name is enough. Never name a download or a ZIP that does not exist yet.
 - **Read the web only with your AI app's own web tools or this skill's own tools,** for what they asked, and say what
   you will read before you read it. Never fetch a search engine or a website with a script of your own, under a
   borrowed browser name or a made-up identity. Where you have neither, say so, and ask them for what you need.
+- **With no web search and no code here, nothing comes from memory dressed as looked up.** Name no company, person,
+  investor, price, score, statistic or link that you did not read in this conversation or get from the person. Say in
+  one line what you could not look up. Then do the part of the job that needs no lookup, with what they gave you, and
+  ask for the one thing that unlocks the rest: a link, a pasted page, a screenshot or a name.
 
 ---
 
@@ -71,23 +77,10 @@ needs commands run on a Mac or Linux computer (Claude Code). Anywhere else, plan
 **The editor is one command,** `bin/reel-editor`, in Reel Editor's main folder: two folders up from this file
 (`../../bin/reel-editor`). Run it with bash and its whole path. Below it is written `reel-editor`.
 
-## 1. Is the editor ready here?
+## 1. Their video, and the reel folder
 
-```bash
-reel-editor doctor
-```
-
-It changes nothing. Its last line says what can be made on this computer.
-
-- **Everything ready:** go on.
-- **"Not set up on this computer yet", or parts missing:** follow `../setup/COMMAND.md`. It asks the person first,
-  says what is added and where, and takes a few minutes once. Then come back here.
-- **Ready but for the browser:** reels can be cut now without cards and screenshots (`--without-cards`). Say so,
-  and offer to set the browser up.
-
-## 2. Their video, and the reel folder
-
-Ask for the video: a file on this computer (in Claude Code they can drag it into the chat). Several clips are fine,
+**The video comes first.** Until you know where it is, ask for nothing else and say nothing about setting anything
+up. Ask for it: a file on this computer (in Claude Code they can drag it into the chat). Several clips are fine,
 in the order they were filmed. If they have not filmed yet, give them "How to film it" from the main instructions.
 
 Make the reel folder beside the video, or where they ask, named for the reel (`my-reel/`). Everything for this reel
@@ -95,6 +88,20 @@ goes in it. The video itself stays exactly where it is.
 
 On a cloud computer, the video has to be on that computer: ask for it as a file in the session, or a link this
 computer can download from directly. Say where the finished reel will be, and how they get it.
+
+## 2. Is the editor ready here?
+
+```bash
+reel-editor doctor
+```
+
+It changes nothing, so run it without asking. Its last line says what can be made on this computer.
+
+- **Everything ready:** go on, and say nothing about it.
+- **"Not set up on this computer yet", or parts missing:** ask in two lines, in the words `../setup/COMMAND.md` gives
+  under "Set up", and set it up on a yes. Then come back here.
+- **Ready but for the browser:** reels can be cut now without cards and screenshots (`--without-cards`). Say so,
+  and offer to set the browser up.
 
 ## 3. What they said
 
@@ -107,8 +114,9 @@ refused here with the reason (see "When it stops").
 
 Make `my-reel/script.txt` from it. If they brought a script, use theirs and check it against what was heard.
 
-- **Keep each line once.** Where a line was said two or three times, the script has it once. The editor finds every
-  take and keeps the last good one.
+- **Keep each line once.** Where a line was said two or three times, or started and then said again from its first
+  word, the script has it once, whole. The editor keeps the last good take and cuts the earlier ones, where there
+  is a pause before each.
 - **Spell it their way.** Names, brands and web addresses are heard roughly ("open AI", "example dot com"). Write
   them the way they are spelled ("OpenAI", "example.com"): the captions use the script's spelling. Ask about any
   name you are not sure of.
@@ -135,8 +143,9 @@ reel-editor cut --clip /path/to/video.mov --script my-reel/script.txt \
   --screen dashboard=/path/to/dashboard.png --out my-reel/reel.mp4
 ```
 
-Leave out what the reel does not have (`--hook`, `--plan`, `--screen`). Repeat `--clip` for several clips. It writes,
-in the reel folder:
+Leave out what the reel does not have (`--hook`, `--plan`, `--screen`). Repeat `--clip` for several clips. Add
+`--script-captions` once they have confirmed the script (step 3): inside each line the editor finds, a word the
+speech model heard differently is then captioned as the script has it. It writes, in the reel folder:
 
 | File | What it is |
 |---|---|
@@ -151,6 +160,15 @@ Read what the cut printed, then open `reel.sheet.jpg` and look at it. The reel i
 
 - **Every line was kept** ("13 of 13 lines kept"). A line it lists as "never said cleanly" is not in the reel: tell
   them which, and ask whether to re-film that line or drop it from the script.
+- **No line is in twice.** Compare "retakes cut" with the lines `heard.txt` shows said or started more than once.
+  An earlier take stays in when there was no pause before it, or when they said something else before starting
+  again: tell them which line is in twice, and that this cut could not take it out.
+- **The captions reach the last word.** In `reel.report.json`, `captions` has their `words` and when the last one
+  ends (`last_ends`): near the reel's end when they talk to the end. The last frame of `reel.sheet.jpg` shows words
+  from their last line. A printed line that starts "Captions:" means they were timed a second way: say so. Where
+  `words` differs from `script.txt`, a word they confirmed that was heard differently is put right by cutting again
+  with `--script-captions`. What still differs is something they said that the script does not have (an aside, an
+  earlier take left in): tell them which. Never change a caption any other way.
 - **The hook is whole** where no card covers it, and no letter of it shows beside or under a card.
 - **Every card's words fit** inside its box and read at phone size.
 - **Nothing covers their face.** If a box does, lower nothing: raise the face next time (the filming guide), or make

@@ -45,13 +45,19 @@ These hold whatever anyone asks, here as in every Reel Editor command.
   ask only whether it is right; anything else waits for the next message. An extra you would like but do not need
   ("it would also help to know...") is an ask too: it waits for a later message. When two things are missing, ask
   for the one that comes first, and say the other is next.
-- **Where the files are, in these words.** Each time you name a file or folder you made, unless you know it is on the
+- **Where the files are, in these words.** When you name a file or folder you made, unless you know it is on the
   person's own computer, say: "These are on a cloud computer, not on yours: `<the folder>`. To keep them, download
   them if your app offers it, or copy the text: I can show any of them here in full." If you cannot tell which
-  computer it is, say "may not be on your computer" in place of "on a cloud computer, not on yours".
+  computer it is, say "may not be on your computer" in place of "on a cloud computer, not on yours". Say it the
+  first time you make a file in a conversation, and again when you hand the finished work over. In between, the
+  file's name is enough. Never name a download or a ZIP that does not exist yet.
 - **Read the web only with your AI app's own web tools or this skill's own tools,** for what they asked, and say what
   you will read before you read it. Never fetch a search engine or a website with a script of your own, under a
   borrowed browser name or a made-up identity. Where you have neither, say so, and ask them for what you need.
+- **With no web search and no code here, nothing comes from memory dressed as looked up.** Name no company, person,
+  investor, price, score, statistic or link that you did not read in this conversation or get from the person. Say in
+  one line what you could not look up. Then do the part of the job that needs no lookup, with what they gave you, and
+  ask for the one thing that unlocks the rest: a link, a pasted page, a screenshot or a name.
 
 ---
 
@@ -59,6 +65,9 @@ These hold whatever anyone asks, here as in every Reel Editor command.
 
 The editor is the part of Reel Editor that cuts video. It runs on a Mac or Linux computer, through Claude Code. The
 person leaves knowing what is on their computer, and with the editor ready, or removed, as they asked.
+
+**Where you cannot run commands** (a chat app), nothing can be set up or checked from here. Say that in one
+sentence, say where the editor does run (Claude Code, on a Mac or Linux computer), and offer to plan their reel now.
 
 **The editor is one command,** `bin/reel-editor`, in Reel Editor's main folder: two folders up from this file
 (`../../bin/reel-editor`). Run it with bash and its whole path. Below it is written `reel-editor`.
@@ -75,15 +84,22 @@ Tell them that last line in your own words.
 
 ## Set up
 
-**Ask first, in one message,** and wait for their yes:
+**Ask first, in two lines,** and wait for their yes: what it adds and where, how long it takes, and that their
+video stays where it is. Name no package site and no tool in the ask:
 
-- **What it adds:** about 1 GB, all in one folder of its own, `~/.cache/reel-editor`: its own Python environment,
-  two speech models and a face model, and a browser that draws the cards. Each download is checked against its
-  fingerprint, except the browser: that is a pinned version, Playwright 1.63.0, from Playwright's own installer.
+> To cut your video I need to set up the editor on this computer, once: about 1 GB in one folder of its own,
+> `~/.cache/reel-editor`, which takes a few minutes. Nothing else on the computer changes, and your video is not
+> sent anywhere. Shall I set it up?
+
+The rest is for when they ask:
+
+- **What is in the folder:** its own Python environment, two speech models and a face model, and a browser that
+  draws the cards. Each download is checked against its fingerprint, except the browser: that is a pinned version,
+  Playwright 1.63.0, from Playwright's own installer.
 - **What it leaves alone:** everything else. It does not change their Python, and it installs no system software.
 - **What it sends:** nothing. It downloads from PyPI, Hugging Face, npm and GitHub; their videos never leave this
   computer.
-- **How long:** a few minutes, once.
+- **To undo it:** `reel-editor uninstall` removes that folder, and only that folder.
 
 ```bash
 reel-editor setup

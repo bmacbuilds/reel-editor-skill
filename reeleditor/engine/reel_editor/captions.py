@@ -100,8 +100,18 @@ def transcribe_word_anchors(audio_path: str, model: str = "tiny.en") -> list[dic
 
 
 def _chunk_script(script: str) -> list[list[str]]:
-    words = script.split()
-    return [words[i:i + _CHUNK_MAX_WORDS] for i in range(0, len(words), _CHUNK_MAX_WORDS)]
+    """Up to _CHUNK_MAX_WORDS words to a caption, and no caption runs past the end of a sentence: the next sentence's
+    first word was once shown under the last words of this one ("wax right off. Use")."""
+    groups: list[list[str]] = []
+    group: list[str] = []
+    for w in script.split():
+        group.append(w)
+        if len(group) == _CHUNK_MAX_WORDS or w.rstrip("\"')]").endswith((".", "!", "?")):
+            groups.append(group)
+            group = []
+    if group:
+        groups.append(group)
+    return groups
 
 
 _DRIFT_TOLERANCE_MS = 800
@@ -153,11 +163,21 @@ def _align_words(script_words: list[str], anchors: list[dict], floor: float = 0.
     return starts, ends
 
 
+def _unheard_tail(script_words: list[str], anchors: list[dict]) -> int:
+    """How many words at the end of the script were never matched to a heard word."""
+    import difflib
+    a = [_norm_token(w) for w in script_words]
+    b = [_norm_token(x.get("word") or "") for x in anchors]
+    blocks = difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_matching_blocks()
+    return len(a) - max((blk.a + blk.size for blk in blocks if blk.size), default=0)
+
+
 def build_chunks(script: str, audio_duration: float,
-                 anchors: list[dict] | None = None) -> list[dict]:
+                 anchors: list[dict] | None = None, *, strict: bool = False) -> list[dict]:
     """Chunk the script and assign timings. Guarantees: every script word appears
     exactly once, in order; timings are monotonic, non-overlapping, within
-    [0, audio_duration]."""
+    [0, audio_duration]. With `strict`, timings from `anchors` that cannot be trusted give [] in place of the
+    proportional fallback, so the caller can time the words another way first (timed_chunks)."""
     word_groups = _chunk_script(script)
     if not word_groups:
         return []
@@ -170,8 +190,8 @@ def build_chunks(script: str, audio_duration: float,
         # mishear. The moment the counts differ, later chunks map to earlier words, and every pause the speaker takes
         # pushes the captions further ahead of their mouth (once measured at 2.3 seconds by the end of a reel). A
         # good delivery pauses MORE, so better performances drifted WORSE.
-        starts, ends = _align_words(
-            [w for g in word_groups for w in g], anchors)
+        script_words = [w for g in word_groups for w in g]
+        starts, ends = _align_words(script_words, anchors)
         idx = 0
         for group in word_groups:
             s_ms = starts[idx]
@@ -190,6 +210,18 @@ def build_chunks(script: str, audio_duration: float,
                         cue_end_ms=raw[-1]["e"], speech_end_ms=int(last_anchor_end),
                         note="text alignment failed — proportional fallback")
             raw = []
+        # STALL GUARD. A speech model can lose its place partway through a recording: it stops hearing, or piles the
+        # words it has left onto one moment. The drift guard cannot see that, because the last cue then lands exactly
+        # where the last HEARD word does. So the script's last words must have been heard too, and (below) the last
+        # caption must start before the sound ends. Without this, one caption froze on screen for eight seconds and
+        # the five after it were timed past the end of the reel, in a cut that reported nothing wrong.
+        elif _unheard_tail(script_words, anchors) > _CHUNK_MAX_WORDS:
+            log.warning("captions.stall_detected", heard_words=len(anchors), script_words=total_words,
+                        note="the speech model stopped before the words did")
+            raw = []
+        if not raw and strict:
+            return []
+    anchored = bool(raw)
     if not raw:
         # Proportional by character weight across the full audio.
         total_chars = sum(len(" ".join(g)) for g in word_groups) or 1
@@ -217,4 +249,29 @@ def build_chunks(script: str, audio_duration: float,
         chunks.append({"text": c["text"], "start": s / 1000,
                        "duration": max(e - s - _GAP_MS,
                                        _MIN_CHUNK_MS - _GAP_MS) / 1000})
+    if anchored and chunks[-1]["start"] * 1000 >= dur_ms - _GAP_MS:
+        # the stall guard's second half: the last caption would start as the sound ends, so it would never be read
+        log.warning("captions.stall_detected", last_start_ms=int(chunks[-1]["start"] * 1000), sound_ms=dur_ms,
+                    note="captions piled up at the end")
+        return [] if strict else build_chunks(script, audio_duration)
     return chunks
+
+
+def timed_chunks(script: str, audio_path: str, audio_duration: float) -> tuple[list[dict], str]:
+    """The captions for a finished cut, and how they were timed: "tiny.en" (the usual way), "base.en" (the small
+    speech model lost its place in this sound, so the larger one timed them) or "spread" (neither could, so the
+    captions are spread across the sound by their length). The caller says which, so a cut whose captions were
+    re-timed never reads as an ordinary one."""
+    if not script.split():
+        return [], "tiny.en"
+    for n, model in enumerate(("tiny.en", "base.en")):
+        try:
+            anchors = transcribe_word_anchors(audio_path, model=model)
+        except SpeechError:
+            if not n:
+                raise
+            break                                       # the larger model is not on this computer: spread them
+        chunks = build_chunks(script, audio_duration, anchors, strict=True) if anchors else []
+        if chunks:
+            return chunks, model
+    return build_chunks(script, audio_duration), "spread"

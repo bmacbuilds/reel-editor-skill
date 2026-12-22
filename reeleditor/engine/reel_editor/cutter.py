@@ -39,8 +39,8 @@ log = get_logger(__name__)
 _PLAY_X, _PLAY_Y, _FPS = 1080, 1920, 30
 
 # A take must say this much of its sentence (matched letters / the sentence's letters, spaces taken out, so "note
-# book" heard for "Notebook" still matches). A false start says half a line and stops: it falls under this and is
-# never kept.
+# book" heard for "Notebook" still matches). A false start says half a line and stops: it falls under this, is never
+# the kept take, and is cut as an earlier one where the line is said again from its start (_false_starts).
 _RECALL = 0.8
 _FADE = 0.01                           # each cut's audio fades in/out this long: no click at the join
 
@@ -189,7 +189,44 @@ def choose_takes(script: dict, heard: list[dict]) -> dict:
         dropped += [(k, f, l) for f, l, _ in options if f < first]
         kept[k] = (first, last)
         limit = first
+    # A FALSE START is an earlier take too: the line begun, dropped, and said again from its first word. It says too
+    # little of the line to be found as a take above, so it is looked for on its own, only in the words between the
+    # line before and the kept take, and only when that line was kept (where it is missing, the words in between
+    # may be that line, said badly: all of them stay).
+    for k in sorted(kept):
+        if k and k - 1 not in kept:
+            continue
+        s, e = sentences[k]
+        for first in _false_starts(words[s:e], heard, kept[k - 1][1] + 1 if k else 0, kept[k][0]):
+            if not any(d[0] == k and d[1] == first for d in dropped):
+                dropped.append((k, first, kept[k][0] - 1))
     return {"kept": kept, "missing": sorted(missing), "retakes": retakes, "dropped": dropped}
+
+
+def _false_starts(sentence: list[str], heard: list[dict], lo: int, first: int) -> list[int]:
+    """Where each false start of `sentence` begins in heard[lo:first], the words between the line before and the kept
+    take (which starts at `first`). A false start opens with the line's first two words, and all of it, up to the
+    next start, is the line's own opening: at least _RECALL of its letters, in order. So an aside, or another
+    thought that happens to open the same way, is never taken for one, and neither is anything said before it."""
+    target = [n for n in (_norm(w) for w in sentence) if n]
+    if len(target) < 3:
+        return []
+    letters = "".join(target)
+    starts: list[int] = []
+    end = first
+    for i in range(first - 2, lo - 1, -1):
+        if heard[i]["clip"] != heard[first]["clip"]:
+            break
+        if i + 1 >= end or not (_spells(target[0], _norm(heard[i]["word"]))
+                                and _spells(target[1], _norm(heard[i + 1]["word"]))):
+            continue
+        said = "".join(_norm(w["word"]) for w in heard[i:end])
+        sm = difflib.SequenceMatcher(None, letters[:len(said) + 3], said, autojunk=False)
+        if sum(b.size for b in sm.get_matching_blocks()) < _RECALL * len(said):
+            break
+        starts.append(i)
+        end = i
+    return starts
 
 
 def _spells(written: str, heard: str) -> bool:
@@ -226,10 +263,14 @@ def _spelled_by(written: str, norm: str, heard: list[str], j: int, j2: int) -> i
     return best
 
 
-def spoken_text(script: dict, heard: list[dict], segs: list[dict]) -> str:
+def spoken_text(script: dict, heard: list[dict], segs: list[dict], found: set[int] | None = None) -> str:
     """What the captions say: what the person SAID in the kept cut, spelled the way the script spells it. Where their
     words match the script's (as letters), the script's words are used, with its punctuation and capitals ("ChatGPT",
-    "MEETUP", "45%"); where they went off script, their own words are."""
+    "MEETUP", "45%"); where they went off script, their own words are.
+
+    `found` (--script-captions) is the script words of the lines that were found said. Inside such a line, a word or
+    two heard differently is a mishearing ("dry go off" for "right off", a name), so the script's words are used
+    there too. Without it, and anywhere else, what was heard is what is captioned."""
     def kept(clip, a, b):
         return any(g["clip"] == clip and g["start"] <= a and b <= g["end"] for g in segs)
 
@@ -247,6 +288,9 @@ def spoken_text(script: dict, heard: list[dict], segs: list[dict]) -> str:
     out: list[str] = []
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes():
         if tag == "equal":
+            out += words[i1:i2]
+        elif (tag == "replace" and found is not None and i2 - i1 <= 3 and j2 - j1 <= i2 - i1 + 2
+              and all(i in found for i in range(i1, i2))):
             out += words[i1:i2]
         elif tag in ("replace", "insert"):
             # Word by word inside what differs: a heard run that spells a script word ("note book" for "Notebook")
@@ -290,15 +334,19 @@ def _retake_cuts(chosen: dict, heard: list[dict], sil: list[tuple[float, float]]
     """For each take a later one replaced: cut from inside the silence before it to inside the silence before the
     take that replaced it. A boundary with no real silence near it means the cut would land in speech, so that
     retake is KEPT: a repeated line is better than a chopped word."""
-    def silence_before(t):
-        near = [(a, b) for a, b in sil if b <= t + 0.25 and b >= t - 1.0]
+    def silence_before(word):
+        # The speech model often starts a word inside the pause before it, by half a second on some voices, so the
+        # silence a word comes out of may end after the word's reported start: never after its end, though. (Held to
+        # the start alone, no retake was cut on such a voice: "0 retakes cut" with a line plainly said twice.)
+        t = word["start"]
+        near = [(a, b) for a, b in sil if a <= t + 0.25 and t - 1.0 <= b <= max(t + 0.25, word["end"])]
         return max(near, key=lambda x: x[1]) if near else None
     cuts = []
     for k, first, _last in chosen.get("dropped", []):
         keep_first = chosen["kept"][k][0]
         if heard[first]["clip"] != clip or heard[keep_first]["clip"] != clip:
             continue
-        a, b = silence_before(heard[first]["start"]), silence_before(heard[keep_first]["start"])
+        a, b = silence_before(heard[first]), silence_before(heard[keep_first])
         if a is None and first == next((i for i, w in enumerate(heard) if w["clip"] == clip), first):
             a = (0.0, 0.0)                              # the clip opens on the retake
         if a and b and b[1] > a[0]:
@@ -953,7 +1001,8 @@ def usable(clip: str) -> dict:
 
 def edit(clips: list[str], script_text: str, screens: dict[str, str] | None, *, out: str,
          job_id: str | None = None, caption_style: str | None = None, hear_fn=None, captions_fn=None,
-         plan: dict | None = None, hook=None, silences_fn=None, layered_render=None, layered: bool = False) -> dict:
+         plan: dict | None = None, hook=None, silences_fn=None, layered_render=None, layered: bool = False,
+         script_captions: bool = False) -> dict:
     """Cut `clips` (the person's phone video, in order) to `script_text`, with `screens` ({name: file path}) placed
     either at the script's `[cue]`s or, when an edit `plan` is given, where the plan says (see `plan_windows`).
 
@@ -961,7 +1010,9 @@ def edit(clips: list[str], script_text: str, screens: dict[str, str] | None, *, 
     over both. Writes `<out>.master.mp4` (no captions, for re-cutting) and `out` (captioned). Returns
     {final, master, report}. A plan asking for the motion look (wants_layered), and every cut when `layered` is
     true, is drawn by `layered_render(**the cut)`; without one, such a plan is refused before anything is heard.
-    `hear_fn(path) -> words` and `captions_fn` are seams for tests; a real cut uses whisper and ffmpeg_captions."""
+    `hear_fn(path) -> words` and `captions_fn` are seams for tests; a real cut uses whisper and ffmpeg_captions.
+    `script_captions`: inside a line that was found, the captions use the script's words where the speech model
+    heard a word or two differently (see spoken_text)."""
     if not clips:
         raise VendorError("cutter", "input", "there is no video to edit: give one with --clip")
     motion = layered_render if (layered or wants_layered(plan)) else None
@@ -992,8 +1043,9 @@ def edit(clips: list[str], script_text: str, screens: dict[str, str] | None, *, 
     master = str(Path(out).with_suffix("")) + ".master.mp4"
     caption_style = caption_style or _cfg().get("caption_style")
     words = script["words"]
+    found = {i for k in chosen["kept"] for i in range(*script["sentences"][k])} if script_captions else None
     if motion:
-        said = spoken_text(script, heard, segs)
+        said = spoken_text(script, heard, segs, found)
         if plan is None:
             word_time = word_times(script, chosen, heard, segs)
         made = motion(clips=clips, segs=segs, windows=windows, hook=hook, box=(plan or {}).get("box"),
@@ -1001,7 +1053,7 @@ def edit(clips: list[str], script_text: str, screens: dict[str, str] | None, *, 
                       master=master, job_id=job_id, caption_style=caption_style)
     else:
         assemble(clips, segs, windows, dest=master, hook=hook, box=(plan or {}).get("box"))
-        said = spoken_text(script, heard, segs)
+        said = spoken_text(script, heard, segs, found)
         (captions_fn or ffmpeg_captions.render)(master, said, dest_path=out, job_id=job_id,
                                                 caption_style=caption_style, **_quality())
     report = {
@@ -1029,4 +1081,11 @@ def report_words(report: dict) -> str:
             f"{'' if len(report['screens']) == 1 else 's'}.")
     if report["missing"]:
         said += " Never said cleanly, so left out: " + " / ".join(f"\"{m}\"" for m in report["missing"]) + "."
+    timed_by = ((report.get("layered") or {}).get("captions") or {}).get("timed_by")
+    if timed_by == "base.en":
+        said += (" Captions: the small speech model lost its place in this sound, so the larger one timed them. "
+                 "Look at the last frames to see that they reach the last word.")
+    elif timed_by == "spread":
+        said += (" Captions: no speech model could time them on this sound, so they are spread evenly across the "
+                 "reel. Watch it once to see that they match the voice.")
     return said

@@ -129,11 +129,10 @@ def render(video: str, script: str, *, dest_path: str,
         raise VendorError("ffmpeg_captions", "input",
                           f"{Path(video).name} is not a video with sound, so it cannot be captioned: {src}")
 
-    anchors = captions.transcribe_word_anchors(video)
-    chunks = captions.build_chunks(script, src["duration"], anchors)
+    chunks, timed_by = captions.timed_chunks(script, video, src["duration"])
     style = resolve_style(caption_style)
     log.info("ffmpeg_captions.style", job_id=job_id, style=style.get("name"),
-             chunks=len(chunks))
+             chunks=len(chunks), timed_by=timed_by)
 
     work = Path(dest_path).resolve().parent
     work.mkdir(parents=True, exist_ok=True)
