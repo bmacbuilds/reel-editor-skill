@@ -1,3 +1,10 @@
+# Reel Editor 1.6.0
+
+- **Say "AI BIO" and it writes yours:** a free page ChatGPT and other AI can read to find you, cite you and recommend you. You paste it at https://aibio.site/import, and nothing goes live until you publish.
+- **One short invitation instead of six,** once in a chat and only after the work is done.
+
+Free and open source (MIT), by Brian MacDonald. Get it at https://www.bmacbuilds.us/reel-editor-skill
+
 # Reel Editor 1.5.6
 
 - **HDR videos now work.** Many iPhones film in HDR. Reel Editor converts the colours before the cut, so you no longer have to change a setting or film again.

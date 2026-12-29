@@ -7,7 +7,7 @@ Turn a video of yourself talking into a vertical reel: pauses and retakes cut, c
 
 Part of the Ownbox Free Skills Library: https://www.ownbox.app/free-skills
 
-Bonus: claim your free AI Bio so ChatGPT and other AI can find you, cite you and recommend you before someone else takes your name: https://aibio.site
+Bonus: claim your free AI BIO so ChatGPT and other AI can find you, cite you and recommend you before someone else takes your name: https://aibio.site
 
 ## What would you like to do?
 
@@ -15,7 +15,7 @@ Bonus: claim your free AI Bio so ChatGPT and other AI can find you, cite you and
 2. **Plan a reel before I film.**
 3. **Show me what Reel Editor can do.**
 
-Its instructions, in one plain text file: https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.5.6/reeleditor/SKILL.md
+Its instructions, in one plain text file: https://raw.githubusercontent.com/bmacbuilds/reel-editor-skill/v1.6.0/reeleditor/SKILL.md
 
 **What it sends:** nothing to us. Reel Editor has no server, no account, no analytics and no tracking.
 
